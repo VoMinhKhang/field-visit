@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FBFBFF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Field Visit">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -643,6 +643,14 @@ details.fbox .oflt{margin:0;padding:0 12px 12px}
 .mi-gl{margin:4px 0 0;padding-left:18px}.mi-gl li{margin:2px 0}
 #v-rpt .ot table{min-width:0!important;width:100%}#v-rpt .ot .tbl{font-size:.78rem}#v-rpt .ot .tbl td,#v-rpt .ot .tbl th{padding:6px 4px}#v-rpt .ot .tbl small{color:var(--mut)}
 @media(min-width:560px){#v-rpt .kpis{grid-template-columns:repeat(3,1fr)}}
+/* v3 20261213 – khóa giao diện trên điện thoại: không zoom khi chạm ô nhập, không trượt ngang */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+body>*{max-width:100%;box-sizing:border-box}
+img,video,canvas,svg,iframe{max-width:100%}
+input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:100%}
+.depbox,.depbox .dpr,.fvi{min-width:0;max-width:100%}
 </style></head><body>
 <header><div class="top"><span class="brand"><i>FV</i><span class="bt"><b>Field Visit V3</b><small>Outlet Execution</small></span></span><span class="sp"></span><button type="button" class="pill" id="who"></button><span class="pill" id="pNet">…</span><span class="pill q" id="pQ" hidden=""></span></div>
 <nav id="nav" role="tablist" aria-label="Menu chính"><button data-v="new" class="on" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>Ghé thăm</span></button><button data-v="hist" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z"></path><path d="m10 13 11-10"></path></svg><span>Trạng thái</span><i class="nb" id="nbQ" hidden=""></i></button><button data-v="rec" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M11 20V5M17 20v-6M3 20h18"></path></svg><span>Tổng hợp</span></button><button data-v="out" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"></path></svg><span>Audit</span></button><button data-v="rpt" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2"></path><path d="m9 14 2 2 4-4"></path></svg><span>Báo cáo</span></button><button data-v="set" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg><span>Cài đặt</span></button></nav>
@@ -1607,7 +1615,8 @@ function baseInit(){const E='https://server.arcgisonline.com/ArcGIS/rest/service
 let CUR={P:[],legs:null};const ACT=LS.get('fv_actual_travel',{}),RKA=LS.get('fv_rank_actual',{}),PHA=LS.get('fv_route_pics',{}),mmss=s=>{s=Math.round(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},aK=o=>DAY+'|'+o.code,fM=m=>m>=60?Math.floor(m/60)+' giờ '+String(Math.round(m%60)).padStart(2,'0'):Math.round(m)+' phút';
 let DN={},NOTE=LS.get('fv_route_note',{});const calcDN=()=>{const R=LS.get('fv_rank_actual',{}),A=LS.get('fv_actual_travel',{}),Ph=LS.get('fv_route_pics',{}),O=LS.get('fv_done_order',{});let ch=0;DN={};new Set([...Object.keys(R),...Object.keys(A),...Object.keys(Ph),...Object.keys(O)]).forEach(k=>{const ok=!!(R[k]&&A[k]!=null&&A[k]!==''&&(Ph[k]||{})[1]&&(LS.get('fv_done_confirm',{})||{})[k]);if(ok){if(!O[k]){O[k]=Date.now()+Math.random();ch=1}DN[k]=O[k]}else if(O[k]){delete O[k];ch=1}});if(ch)LS.set('fv_done_order',O)};calcDN();
 const dNo=k=>{const P=(typeof CUR!=='undefined'&&CUR.P)||[],v=P.map(aK).filter(x=>DN[x]).sort((a,b)=>DN[a]-DN[b]);const i=v.indexOf(k);return i<0?'':i+1};
-try{if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>LS.set('fv_last_gps',{lat:p.coords.latitude,lon:p.coords.longitude}),()=>{},{timeout:10000,maximumAge:600000})}catch(e){}
+/* v3 20261213: không xin quyền vị trí lúc tải trang (iOS dễ bị chặn vĩnh viễn nếu người dùng bấm "Không cho phép" ở popup tự bật); chỉ lấy khi quyền đã được cấp sẵn */
+try{if(navigator.geolocation&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')navigator.geolocation.getCurrentPosition(p=>LS.set('fv_last_gps',{lat:p.coords.latitude,lon:p.coords.longitude}),()=>{},{timeout:10000,maximumAge:600000})}).catch(()=>{})}catch(e){}
 const nxAfter=(P,i)=>{const j=P.findIndex((x,q)=>q>i&&!DN[aK(x)]);if(j<0)return navU(P,i+1);const o2=P[j],f=o2._pm?DEP():P[i];return 'https://www.google.com/maps/dir/?api=1'+(f?'&origin='+f.lat+','+f.lon:'')+'&destination='+o2.lat+','+o2.lon+'&travelmode=driving'};
 const STK=k=>{if(!k)return false;if(DN[k])return true;const R=LS.get('fv_rank_actual',{}),A=LS.get('fv_actual_travel',{}),Ph=LS.get('fv_route_pics',{});return !!(R[k]||(A[k]!=null&&A[k]!=='')||(Ph[k]&&(Ph[k][1]||Ph[k][2])))};
 const nxI=P=>{const c=DAY?(LS.get('fv_next_pt',{})||{})[DAY]:null,j=c?P.findIndex(o=>o.code===c&&!DN[aK(o)]):-1;if(j>=0)return j;if(!P.some(o=>DN[aK(o)])&&P[0]&&!DN[aK(P[0])])return 0;return -1};
@@ -1694,7 +1703,26 @@ let DPV=null;async function dpPrev(lat,lon){if(!isFinite(lat)||!isFinite(lon))re
 (function(){const f=()=>{const d=DEP();$('#dpName').value=d?d.name||'':'';$('#dpLL').value=d?d.lat+', '+d.lon:'';$('#dpNote').textContent=d?'Đã đặt: chặng đầu tiên tính từ '+(d.name||'Kho / NPP')+'.':'Chưa đặt. Chặng đầu tiên sẽ không có thời gian di chuyển.'};
  $('#dpSave').onclick=()=>{const m=/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/.exec($('#dpLL').value);if(!m){toast('Nhập tọa độ dạng: vĩ độ, kinh độ',3000);return}const lat=+m[1],lon=+m[2];if(!(lat>5&&lat<25&&lon>100&&lon<112)){toast('Tọa độ ngoài Việt Nam, kiểm tra lại.',3000);return}LS.set('fv_depot',{name:$('#dpName').value.trim(),lat,lon});f();CACHE.clear();toast('Đã lưu Kho / NPP.');if(DPV&&MAP){MAP.removeLayer(DPV);DPV=null}Promise.resolve(draw()).catch(()=>{}).then(async()=>{const box=$('#mapBox');if(box)box.style.display='block';try{await need()}catch(e){return}if(!MAP){MAP=L.map('mapBox',{zoomControl:false,preferCanvas:true});L.control.zoom({position:'bottomright'}).addTo(MAP);baseInit();LYR=L.layerGroup().addTo(MAP);const z=()=>box.classList.toggle('lg-off',MAP.getZoom()<13);MAP.on('zoomend',z);MAP._z=z}MAP.invalidateSize();depPin();if(!DAY&&!flt().length)MAP.setView([lat,lon],16)})};
  $('#dpDel').onclick=()=>{if(DPV&&MAP){MAP.removeLayer(DPV);DPV=null}LS.del('fv_depot');f();CACHE.clear();draw()};
- $('#dpGps').onclick=()=>{if(!navigator.geolocation){toast('Máy không hỗ trợ GPS.',3000);return}toast('Đang lấy vị trí…',2000);navigator.geolocation.getCurrentPosition(p=>{$('#dpLL').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);dpPrev(p.coords.latitude,p.coords.longitude);toast('Đã lấy vị trí và hiển thị trên bản đồ. Bấm Lưu.',3000)},()=>toast('Không lấy được vị trí.',3000),{enableHighAccuracy:true,timeout:15000})};
+ $('#dpGps').onclick=()=>{const btn=$('#dpGps'),note=$('#dpNote'),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const show=(m,t)=>{note.innerHTML=m;toast(t||m.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,140),4500)};
+  const guide=IOS?'<br><b>Cách bật trên iPhone:</b> (1) Cài đặt › Quyền riêng tư &amp; Bảo mật › Dịch vụ định vị: <b>Bật</b>; mục <b>Trang web Safari</b> chọn <b>Khi dùng ứng dụng</b> và bật <b>Vị trí chính xác</b>. (2) Trong Safari, bấm <b>ᴀA</b> (hoặc biểu tượng trang) cạnh thanh địa chỉ › Cài đặt trang web › Vị trí: <b>Hỏi</b> hoặc <b>Cho phép</b>. (3) Tải lại trang rồi bấm Lấy vị trí, chọn <b>Cho phép</b>.':'<br>Hãy cho phép trang web truy cập vị trí trong cài đặt trình duyệt rồi tải lại trang.';
+  if(!window.isSecureContext){show('Không lấy được vị trí: trang phải mở qua <b>https://</b>.');return}
+  if(window.top!==window.self){show('Không lấy được vị trí: trang đang bị nhúng trong khung (iframe). Hãy mở trực tiếp địa chỉ trang trong Safari.');return}
+  if(!navigator.geolocation){show('Máy / trình duyệt không hỗ trợ định vị.');return}
+  const fill=(p,extra)=>{const la=p.coords.latitude,lo=p.coords.longitude,acc=Math.round(p.coords.accuracy||0);$('#dpLL').value=la.toFixed(6)+', '+lo.toFixed(6);btn.disabled=false;note.innerHTML='Đã lấy vị trí'+(acc?' (sai số ~'+acc+' m)':'')+(extra||'')+'. Kiểm tra trên bản đồ rồi bấm <b>Lưu</b>.';toast('Đã lấy vị trí. Bấm Lưu.',3000);try{dpPrev(la,lo)}catch(e){}};
+  const fail=e=>{btn.disabled=false;const c=e&&e.code;
+   if(c===1)show('Không lấy được vị trí: <b>Safari đang bị chặn quyền vị trí</b> (PERMISSION_DENIED).'+guide,'Safari đang chặn quyền vị trí – xem hướng dẫn bên dưới nút.');
+   else if(c===2)show('Không lấy được vị trí: <b>máy chưa xác định được vị trí</b> (POSITION_UNAVAILABLE). Bật Dịch vụ định vị, Wi-Fi, ra gần cửa sổ / ngoài trời rồi thử lại.'+guide);
+   else if(c===3)show('Không lấy được vị trí: <b>hết thời gian chờ</b> (TIMEOUT). Ra chỗ thoáng, bật Wi-Fi rồi bấm lại. Hoặc nhập tay tọa độ dạng: vĩ độ, kinh độ.');
+   else show('Không lấy được vị trí'+(e&&e.message?' ('+e.message+')':'')+'.'+guide)};
+  btn.disabled=true;note.textContent='Đang lấy vị trí (độ chính xác cao)…';
+  navigator.geolocation.getCurrentPosition(p=>fill(p),e=>{
+   if(e&&e.code===1)return fail(e);
+   note.textContent='Đang thử lại với độ chính xác thấp…';
+   navigator.geolocation.getCurrentPosition(p=>fill(p,', độ chính xác thấp'),e2=>{
+    let lv=null;try{lv=typeof LIVE!=='undefined'?LIVE:null}catch(x){}
+    if(lv&&Date.now()-lv.t<120000)return fill({coords:{latitude:lv.lat,longitude:lv.lon,accuracy:lv.acc}},', vị trí gần nhất trong 2 phút');    fail(e2)},{enableHighAccuracy:false,timeout:20000,maximumAge:300000})},
+   {enableHighAccuracy:true,timeout:12000,maximumAge:0})};
  f()})();
 window.resetRt=function(){Object.keys(ACT).forEach(k=>delete ACT[k]);CACHE.clear();DAY='';$('#mS').value='';$('#mT').value='';SEQ++;fill();draw()};
 window.renderRt=function(){fill();if(DAY&&MAP)draw();else chips()};
