@@ -644,11 +644,11 @@ details.fbox .oflt{margin:0;padding:0 12px 12px}
 #v-rpt .ot table{min-width:0!important;width:100%}#v-rpt .ot .tbl{font-size:.78rem}#v-rpt .ot .tbl td,#v-rpt .ot .tbl th{padding:6px 4px}#v-rpt .ot .tbl small{color:var(--mut)}
 @media(min-width:560px){#v-rpt .kpis{grid-template-columns:repeat(3,1fr)}}
 /* v3 20261213 – khóa giao diện trên điện thoại: không zoom khi chạm ô nhập, không trượt ngang */
-html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{max-width:100%;overflow-x:hidden}
-@supports (overflow:clip){html,body{overflow-x:clip}}
-body>*{max-width:100%;box-sizing:border-box}
-img,video,canvas,svg,iframe{max-width:100%}
+/* v4: bỏ touch-action / overflow trên html / body>* (nghi gây khóa ô nhập ở chế độ Thêm vào MH chính iOS) */
+body{overflow-x:hidden}
+main{max-width:100%;overflow-x:hidden}
+img,video,canvas{max-width:100%}
+input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;pointer-events:auto!important}
 input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:100%}
 .depbox,.depbox .dpr,.fvi{min-width:0;max-width:100%}
 </style></head><body>
