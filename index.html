@@ -4,7 +4,21 @@
 <meta name="theme-color" content="#FBFBFF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Field Visit">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Field Visit V3 – Outlet Execution</title>
+<title>Field Visit V4 – Outlet Execution</title>
+<script>/* V4: chưa có phiên đăng nhập hợp lệ → khóa giao diện ngay từ đầu, không nháy nội dung */try{var fvA=JSON.parse(localStorage.getItem('fv_auth')||'null');if(!fvA||!fvA.token||!(fvA.exp>Date.now()))document.documentElement.classList.add('fv-locked')}catch(e){document.documentElement.classList.add('fv-locked')}</script>
+<style id="lock-css">
+html.fv-locked body>*:not(#lg):not(#toast):not(script):not(style){display:none!important}
+html.fv-locked body{padding-bottom:0}
+html.fv-locked #lg{display:flex!important;background:linear-gradient(160deg,#EEF0FB 0%,#ECEAFF 55%,#FFE7F3 100%);align-items:center}
+#lg .lgb{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+#lg .lgb i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#5A4BF0,#FF6FB5);color:#fff;font-style:normal;font-weight:800}
+#lg .lgb b{display:block;font-size:1.05rem}#lg .lgb small{color:var(--mut)}
+#lg .pw{position:relative}#lg .pw input{padding-right:52px}
+#lg .pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:42px;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;color:var(--mut);display:grid;place-items:center;border-radius:10px}
+#lg .pw .eye svg{width:22px;height:22px}#lg .pw .eye[aria-pressed="true"]{color:var(--acc)}
+#lg .lgf{display:block;width:100%;margin:10px 0 0;min-height:0;padding:6px;border:0;background:transparent;box-shadow:none;color:var(--acc);font-weight:600;font-size:.92rem;text-decoration:underline}
+#lg .lgmsg{color:var(--ok);font-size:.88rem;margin-top:6px}
+</style>
 <style id="app-css">
 :root{--ink:#10243a;--mut:#62728a;--line:#dbe3ec;--bg:#f2f5f9;--acc:#0b7a86;--accd:#075f69;--ok:#16804a;--no:#c43d2f;--wn:#9a6a00;--soft:#e6f3f4;--rec:#e5484d;--tap:48px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -652,7 +666,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:
 input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:100%}
 .depbox,.depbox .dpr,.fvi{min-width:0;max-width:100%}
 </style></head><body>
-<header><div class="top"><span class="brand"><i>FV</i><span class="bt"><b>Field Visit V3</b><small>Outlet Execution</small></span></span><span class="sp"></span><button type="button" class="pill" id="who"></button><span class="pill" id="pNet">…</span><span class="pill q" id="pQ" hidden=""></span></div>
+<header><div class="top"><span class="brand"><i>FV</i><span class="bt"><b>Field Visit V4</b><small>Outlet Execution</small></span></span><span class="sp"></span><button type="button" class="pill" id="who"></button><span class="pill" id="pNet">…</span><span class="pill q" id="pQ" hidden=""></span></div>
 <nav id="nav" role="tablist" aria-label="Menu chính"><button data-v="new" class="on" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>Ghé thăm</span></button><button data-v="hist" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z"></path><path d="m10 13 11-10"></path></svg><span>Trạng thái</span><i class="nb" id="nbQ" hidden=""></i></button><button data-v="rec" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M11 20V5M17 20v-6M3 20h18"></path></svg><span>Tổng hợp</span></button><button data-v="out" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"></path></svg><span>Audit</span></button><button data-v="rpt" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"></path><path d="M7 5H5v16h14V5h-2"></path><path d="m9 14 2 2 4-4"></path></svg><span>Báo cáo</span></button><button data-v="set" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg><span>Cài đặt</span></button></nav>
 <div id="prog"><div><i id="progBar"></i></div><button type="button" id="progTx">…</button></div></header>
 <main>
@@ -716,13 +730,19 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
 <section class="v" id="v-hist"><div class="card"><h2 id="hTitle">Trạng thái gửi</h2><div class="row"><button class="s" id="flush" style="flex: 1 1 0%;">Gửi tất cả đang chờ</button></div></div><div id="hList"></div></section>
 <section class="v" id="v-rec"><div class="rc-top"><div><h2>Tổng hợp ghé thăm</h2></div><label class="rc-up">Import<input type="file" id="recFile" style="display: none;" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><button type="button" class="rc-up" id="recExp">Export</button></div><div class="note" id="recNote"></div><div id="recBody"></div></section>
 <section class="v" id="v-set">
- <div class="card">
-  <h2>Nhân viên</h2>
-  <label class="l" for="sEmp">Mã NV <span class="req">*</span></label>
-  <input id="sEmp" type="text" autocapitalize="characters" autocomplete="username" placeholder="Ví dụ: NV001">
-  <label class="l" for="sName">Tên NV</label>
-  <input id="sName" type="text" autocomplete="name" placeholder="Họ và tên">
-  <p class="note" style="margin-top: 8px;">Mỗi người dùng nhập mã của mình một lần. Mã này gắn vào mọi lần ghé thăm.</p>
+ <div class="card" id="accBox">
+  <h2>Tài khoản</h2>
+  <p id="accInfo" style="margin: 0px 0px 10px;"></p>
+  <label class="l" for="sEmp">Mã NV (theo tài khoản)</label>
+  <input id="sEmp" type="text" readonly="" placeholder="Đăng nhập để có Mã NV">
+  <label class="l" for="sName">Tên NV (theo tài khoản)</label>
+  <input id="sName" type="text" readonly="" placeholder="Đăng nhập để có Tên NV">
+  <p class="note" style="margin-top: 8px;">Mã NV và Tên NV lấy từ tài khoản do quản lý cấp, không sửa trên máy. Sau mỗi lần gửi, dữ liệu của bạn tự chép sang file Google Sheet riêng.</p>
+  <div class="row" style="margin-top: 10px; gap: 8px;">
+   <a class="s" id="accFile" hidden="" target="_blank" rel="noopener" style="flex: 1 1 0%; text-align: center; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; text-decoration: none;">Mở Google Sheet của tôi</a>
+   <button type="button" class="d" id="accOut" hidden="" style="flex: 1 1 0%;">Đăng xuất</button>
+   <button type="button" id="accIn" hidden="" style="flex: 1 1 0%;">Đăng nhập</button>
+  </div>
  </div>
  <div class="card" id="epBox">
   <h2>Gửi dữ liệu <span id="sLk">Đã khóa</span></h2>
@@ -739,7 +759,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
   <h2>Thông tin hệ thống</h2>
   <div class="kpis" style="margin-top: 0px;">
    <div class="kpi"><b>GPS</b><span>Luôn bật mỗi lần ghé thăm</span></div>
-   <div class="kpi"><b>V3</b><span>Field Visit</span></div>
+   <div class="kpi"><b>V4</b><span>Field Visit</span></div>
   </div>
   <p class="note" style="margin: 12px 0px 0px;">Máy sẽ hỏi quyền vị trí lần đầu. Chọn <b>Cho phép</b> để ghi tọa độ chính xác.</p>
   <div class="row" style="margin-top: 14px;"><button type="button" id="inst" hidden="" style="flex: 1 1 0%;">Cài app lên màn hình chính</button></div>
@@ -791,14 +811,14 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
 <footer class="cr">© Design by Khang RTM · All rights reserved</footer>
 </main>
 <div class="bar" id="bar"><button class="s" id="clear" type="button">Xóa form</button><button id="submit" type="button">Lưu và gửi</button></div>
+<div class="modal" id="lg" hidden=""><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgT"><div class="lgb"><i>FV</i><span><b>Field Visit V4</b><small>Outlet Execution</small></span></div><h3 id="lgT">Đăng nhập</h3><p>Dùng UserID và mật khẩu do quản lý cấp.</p><label class="l" for="lgUser">UserID (Mã NV)</label><input id="lgUser" type="text" autocapitalize="characters" autocomplete="username" placeholder="Ví dụ: NV001"><label class="l" for="lgPin" style="margin-top: 10px;">Mật khẩu</label><div class="pw"><input id="lgPin" type="password" autocomplete="current-password" placeholder="Mật khẩu"><button type="button" class="eye" id="lgEye" aria-label="Hiện mật khẩu" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="err" id="lgErr" style="display: block;"></div><div class="lgmsg" id="lgMsg"></div><div class="row"><button type="button" id="lgOk">Đăng nhập</button></div><button type="button" class="lgf" id="lgForgot">Quên mật khẩu?</button></div></div>
 <div class="modal" id="pw" hidden=""><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pwT"><h3 id="pwT">Nhập mật khẩu</h3><p>Chỉ người quản lý mới được đổi địa chỉ nhận dữ liệu.</p><input id="pwIn" type="password" autocomplete="off" placeholder="Mật khẩu"><div class="err" id="pwErr" style="display: block;"></div><div class="row"><button type="button" class="s" id="pwNo">Hủy</button><button type="button" id="pwOk">Mở khóa</button></div></div></div>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script>
 window.addEventListener('unhandledrejection',e=>{e.preventDefault()});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbyfmLrNiQFyOKgsMZa6AuX_dU4hJj8kKO0TC7LtYWgY-bVP_toioBAQETBz5dTQVITtwg/exec';
-const ENDPOINT_PASSWORD='huongthuyrtm';
+const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbxaBQqBPwHm9U_CkHJb5Z9LHxiZaAhZF2vDSZdrbdFYgXk0eZykazkWT1LjVHJgmaXQoQ/exec';
 const CFG=Object.assign({endpoint:DEFAULT_ENDPOINT,token:'',loaiHinh:[],gps:true},window.APP_CONFIG||{});
 CFG.endpoint=DEFAULT_ENDPOINT;
 const pad=n=>String(n).padStart(2,'0'),nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -807,8 +827,36 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let SET=Object.assign({empId:'',empName:'',endpoint:DEFAULT_ENDPOINT,gps:true},LS.get('fv_settings',{}));
 SET.gps=true;
+/* ---------- V4: đăng nhập (token do Apps Script v21 cấp) ---------- */
+let AUTH=LS.get('fv_auth',null);if(!AUTH||!AUTH.token||!(AUTH.exp>Date.now())||!AUTH.user)AUTH=null;
+const authTok=()=>AUTH&&AUTH.exp>Date.now()?AUTH.token:'';
+const authId=()=>AUTH&&AUTH.user?String(AUTH.user.id||''):'';
+const isAdmin=()=>!!(AUTH&&AUTH.user&&String(AUTH.user.role||'').toUpperCase()==='ADMIN');
+if(AUTH){SET.empId=AUTH.user.id||'';SET.empName=AUTH.user.name||'';LS.set('fv_settings',SET)}
+const authBad=j=>!!(j&&(j.auth===false||/^AUTH:/.test(String(j.error||''))));
+function authFile(j){if(AUTH&&j&&j.userFile&&AUTH.user.fileUrl!==j.userFile){AUTH.user.fileUrl=j.userFile;LS.set('fv_auth',AUTH);if(window.paintAcc)paintAcc()}}
+function needLogin(msg){const m=$('#lg');if(!m)return;document.documentElement.classList.add('fv-locked');try{document.querySelectorAll('.modal').forEach(x=>{if(x.id!=='lg')x.hidden=true})}catch(e){}m.hidden=false;$('#lgErr').textContent=msg||'';if(!$('#lgUser').value&&SET.empId)$('#lgUser').value=SET.empId;setTimeout(()=>($('#lgUser').value?$('#lgPin'):$('#lgUser')).focus(),80)}
+let LGBUSY=false;
+async function doLogin(){if(LGBUSY)return;const user=$('#lgUser').value.trim(),pin=$('#lgPin').value.trim(),er=$('#lgErr');
+ if(!user||!pin){er.textContent='Nhập UserID và mật khẩu.';return}if(!navigator.onLine){er.textContent='Cần có mạng để đăng nhập.';return}
+ LGBUSY=true;$('#lgOk').disabled=true;$('#lgOk').textContent='Đang kiểm tra…';er.textContent='';
+ try{const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',user,pin}),redirect:'follow'});let j=null;try{j=await r.json()}catch(e){}
+  if(!(r.ok&&j&&j.ok&&j.token)){er.textContent=j&&/missing id/i.test(j.error||'')?'Địa chỉ Apps Script chưa có chức năng đăng nhập. Liên hệ quản lý.':j&&j.error?String(j.error).replace(/\bPIN\b/g,'mật khẩu'):(j&&j.pong?'Máy chủ chưa cập nhật Apps Script v21 (chưa có đăng nhập).':'Không đăng nhập được (HTTP '+r.status+').');return}
+  AUTH={token:j.token,exp:j.exp,user:j.user};LS.set('fv_auth',AUTH);SET.empId=j.user.id||'';SET.empName=j.user.name||'';LS.set('fv_settings',SET);
+  $('#lg').hidden=true;document.documentElement.classList.remove('fv-locked');$('#lgPin').value='';paintWho();if(window.paintAcc)paintAcc();try{loadSettings()}catch(e){}
+  toast('Xin chào '+(j.user.name||j.user.id)+'.');try{await autoFirst()}catch(e){}flush().catch(()=>{});if(window.auditKick)auditKick()}
+ catch(e){er.textContent='Không kết nối được máy chủ. Kiểm tra mạng.'}finally{LGBUSY=false;$('#lgOk').disabled=false;$('#lgOk').textContent='Đăng nhập'}}
+async function doLogout(){let n=0;try{n=(await dbAll()).filter(r=>r.status!=='sent').length}catch(e){}
+ if(!confirm((n?'Còn '+n+' lượt ghé thăm chưa gửi. Chúng sẽ chờ đến khi chính tài khoản này đăng nhập lại.\n\n':'')+'Đăng xuất khỏi máy này?'))return;
+ const t=authTok();if(t&&navigator.onLine){try{fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logout',token:t}),redirect:'follow'}).catch(()=>{})}catch(e){}}
+ AUTH=null;LS.del('fv_auth');endpointUnlocked=false;paintWho();if(window.paintAcc)paintAcc();try{loadSettings()}catch(e){}needLogin()}
+/* Tự gửi Visit Audit khi có điểm được xác nhận hoàn thành */
+{const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){let ch=false;try{ch=this===window.localStorage&&(k==='fv_done_order'||k==='fv_done_confirm')&&this.getItem(k)!==String(v)}catch(e){}_si.call(this,k,v);if(ch){try{_si.call(this,'fv_audit_dirty','1')}catch(e){}if(window.auditKick)auditKick()}}}
+window.auditKick=()=>{clearTimeout(window.auditKick.t);window.auditKick.t=setTimeout(()=>{try{if(localStorage.getItem('fv_audit_dirty')&&navigator.onLine&&authTok()&&window.pushAudit)window.pushAudit(true)}catch(e){}},15000)};
 {const a=LS.get('fv_audit_url','');if(a&&a!==DEFAULT_ENDPOINT)LS.del('fv_audit_url')}
-if(!SET.endpoint||/AKfycb(yOSZfFHTijRZ1sF6y2K9nnMy5Lq6d1YOOY-pqk_6ZWndbXOl-3-6g85V2PvBXid5S7|xaxTlqq3aRhTpQ8pulmTct3jZ1dzG_acY_390YliubE3o-Ba5fNjYlLzDSrAGo4ZaC0w|w4LclrKQZOW23XgLXHDP|yFjaEwk-lMlmPSUSIebl2VaVL1aRx0xTtLXMBTnTT31UBoJ20l3YGjHpF5tLmZI4-zxA|yLna0Zp9ZsT22kcKeV1FtDJnOEkUHleKM66nhvbDI2AZm2iA_sz0ID-j2swIs9Wd5ewg|wmkMOwV62aTElWK57z6yDqDItV4TGB5yfNn97p2cnHa5xf9ZLSkEFDluvdgxupBcv0iw|wK2GCSK356B4nmgcZKeKEvwo1M-URgvqoEp7T2pihQx0KhxPUH3ec6QMOO5nuRg09a9A|zlPgIJEwaX7vcK56byrE-PVlQX2W0U0UXOJbK1xFjhf7e3AR-Ur8kDuqjrtcd4AvmO1A)/.test(SET.endpoint)){SET.endpoint=DEFAULT_ENDPOINT;LS.set('fv_settings',SET)}
+if(!SET.endpoint||/AKfycb(yQXRDLtbPC-WIzrW7zg1-ghb9_WjvEGnLdwiLdSppJqt9t8h2CCE89B2Z1MVwIHymx|xUNwf1Dv6vXeSI1BMLjtxICQo2EFXP8JDyC6WnanegHogwSYf8M2TZZcdrthYCimba7Q|yfmLrNiQFyOKgsMZa6AuX_dU4hJj8kKO0TC7LtYWgY-bVP_toioBAQETBz5dTQVITtwg|yOSZfFHTijRZ1sF6y2K9nnMy5Lq6d1YOOY-pqk_6ZWndbXOl-3-6g85V2PvBXid5S7|xaxTlqq3aRhTpQ8pulmTct3jZ1dzG_acY_390YliubE3o-Ba5fNjYlLzDSrAGo4ZaC0w|w4LclrKQZOW23XgLXHDP|yFjaEwk-lMlmPSUSIebl2VaVL1aRx0xTtLXMBTnTT31UBoJ20l3YGjHpF5tLmZI4-zxA|yLna0Zp9ZsT22kcKeV1FtDJnOEkUHleKM66nhvbDI2AZm2iA_sz0ID-j2swIs9Wd5ewg|wmkMOwV62aTElWK57z6yDqDItV4TGB5yfNn97p2cnHa5xf9ZLSkEFDluvdgxupBcv0iw|wK2GCSK356B4nmgcZKeKEvwo1M-URgvqoEp7T2pihQx0KhxPUH3ec6QMOO5nuRg09a9A|zlPgIJEwaX7vcK56byrE-PVlQX2W0U0UXOJbK1xFjhf7e3AR-Ur8kDuqjrtcd4AvmO1A)/.test(SET.endpoint)){SET.endpoint=DEFAULT_ENDPOINT;LS.set('fv_settings',SET)}
+/* V4: luôn dùng địa chỉ Apps Script của bản app này (máy có thể còn nhớ địa chỉ cũ chưa có đăng nhập → lỗi "missing id") */
+if(SET.endpoint!==DEFAULT_ENDPOINT){SET.endpoint=DEFAULT_ENDPOINT;LS.set('fv_settings',SET)}
 let endpointUnlocked=false;
 const endpoint=()=>(SET.endpoint||DEFAULT_ENDPOINT).trim();
 let toastT=0;function toast(m,ms){const t=$('#toast');t.textContent=m;t.dataset.k=/^(Đã|Gửi xong|Thành công)/i.test(m)?'ok':'';t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms||2800)}
@@ -907,7 +955,8 @@ function validate(){let first=null;const bad=(k,msg)=>{const w=$(`[data-f="${k}"
  const nB=parseFloat($('#nBrands').value),nS=parseFloat($('#nSKUs').value);if(nB>0&&nS===0)bad('nSKUs','Đã có Brands thì Số SKUs không được = 0.');if(nB===0&&nS>0)bad('nSKUs','Số Brands = 0 thì Số SKUs phải = 0.');
  if(first){const fc=first.closest('.step');if(fc)fc.classList.remove('fold');first.scrollIntoView({behavior:'smooth',block:'center'});return false}return true}
 async function submit(){
- if(!SET.empId||!SET.empId.trim()){toast('Nhập Mã NV ở tab Cài đặt trước khi gửi.',3500);show('set');setTimeout(()=>$('#sEmp')&&$('#sEmp').focus(),200);return}
+ if(!AUTH||!authId()){toast('Cần đăng nhập trước khi lưu lượt ghé thăm.',3500);needLogin();return}
+ if(!SET.empId||!SET.empId.trim()){SET.empId=authId();SET.empName=AUTH.user.name||''}
  if(TM)tmStop();
  if(!validate())return;$('#submit').disabled=true;
  try{const g=GEO&&Date.now()-GEO.t<90000?GEO:await getGeo(8000);
@@ -923,10 +972,13 @@ $('#submit').addEventListener('click',submit);
 const b64=blob=>new Promise((ok,no)=>{if(!blob)return ok('');const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
 let FL=false;
 async function sendOne(rec){const url=endpoint();if(!url){rec.lastError='Chưa cài địa chỉ nhận dữ liệu (tab Cài đặt).';return false}
- const payload=Object.assign({id:rec.id,sentFromDevice:rec.createdAt,appVersion:'v3',pic1:await b64(rec.pics&&rec.pics[0]),pic2:await b64(rec.pics&&rec.pics[1])},rec.data);
+ if(!authTok()){rec.lastError='Cần đăng nhập để gửi.';return false}
+ const owner=String(rec.data&&rec.data.empId||'');if(owner&&owner.toUpperCase()!==authId().toUpperCase()){rec.lastError='Lượt này của tài khoản '+owner+'. Cần đăng nhập '+owner+' để gửi.';return false}
+ const payload=Object.assign({id:rec.id,sentFromDevice:rec.createdAt,appVersion:'v4',pic1:await b64(rec.pics&&rec.pics[0]),pic2:await b64(rec.pics&&rec.pics[1])},rec.data,{token:authTok()});
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);
  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow',signal:ac.signal});let j=null;try{j=await r.json()}catch(e){}
-  if(r.ok&&j&&j.ok){rec.status='sent';rec.sentAt=new Date().toISOString();rec.pics=[null,null];rec.lastError='';return true}
+  if(r.ok&&j&&j.ok){rec.status='sent';rec.sentAt=new Date().toISOString();rec.pics=[null,null];rec.lastError=j.syncWarn||'';authFile(j);return true}
+  if(authBad(j)){rec.lastError='Phiên đăng nhập hết hạn, cần đăng nhập lại.';if($('#lg').hidden)needLogin('Phiên đăng nhập hết hạn hoặc tài khoản bị khóa.');return false}
   rec.lastError='Máy chủ từ chối: '+(j&&j.error||('HTTP '+r.status));return false}
  catch(e){rec.lastError=navigator.onLine?'Không gửi được, sẽ thử lại.':'Đang mất mạng, sẽ gửi khi có mạng.';return false}finally{clearTimeout(to)}}
 async function flush(manual){if(FL)return;FL=true;try{try{const list=(await dbAll()).filter(r=>r.status!=='sent').sort((a,b)=>a.createdAt<b.createdAt?-1:1);let ok=0,bad=0;
@@ -1315,18 +1367,39 @@ $('#recExp').addEventListener('click',()=>{try{if(!RECAP_X||!RECAP_X.V.length){t
  const a=document.createElement('a');a.href=URL.createObjectURL(makeRecapXlsx(RECAP_X));a.download='Sales_Visit_Summary_'+todayISO()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Đã xuất file Excel.')}catch(err){toast('Lỗi xuất file: '+err.message,4000)}});
 
 /* ---------- Cài đặt ---------- */
-function paintWho(){const el=$('#who');if(!el)return;el.textContent=SET.empId?(SET.empName?SET.empName+' · ':'')+SET.empId:'Chưa có Mã NV'}
-$('#who')&&$('#who').addEventListener('click',()=>show('set'));
-function loadSettings(){if(window.loadAud)loadAud();$('#sEmp').value=SET.empId||'';$('#sName').value=SET.empName||'';$('#sUrl').value=SET.endpoint||DEFAULT_ENDPOINT;$('#sUrl').readOnly=!endpointUnlocked;$('#epBox').classList.toggle('open',endpointUnlocked);$('#sUnlock').textContent=endpointUnlocked?'Khóa lại':'Mở khóa';$('#sReset').hidden=!endpointUnlocked;$('#sLk').textContent=endpointUnlocked?'Đang mở':'Đã khóa';$('#sLockNote').textContent=endpointUnlocked?'Nhập địa chỉ mới rồi bấm Lưu cài đặt.':'Địa chỉ mặc định được khóa để tránh sửa nhầm. Cần mật khẩu để thay đổi.';$('#sRes').textContent=''}
+function paintWho(){const el=$('#who');if(!el)return;el.textContent=AUTH?(AUTH.user.name?AUTH.user.name+' · ':'')+AUTH.user.id:'Chưa đăng nhập'}
+$('#who')&&$('#who').addEventListener('click',()=>{if(AUTH)show('set');else needLogin()});
+window.paintAcc=function(){const b=$('#accBox');if(!b)return;const u=AUTH&&AUTH.user;
+ $('#accInfo').innerHTML=u?'<b>'+esc(u.name||u.id)+'</b> · '+esc(u.id)+' · Role: '+esc(u.role||'RTME')+'<br><span class="note">Phiên đăng nhập đến '+new Date(AUTH.exp).toLocaleDateString('vi-VN')+'</span>':'Chưa đăng nhập.';
+ const f=$('#accFile');if(u&&u.fileUrl){f.href=u.fileUrl;f.hidden=false}else f.hidden=true;
+ $('#accOut').hidden=!u;$('#accIn').hidden=!!u};
+$('#lgOk')&&$('#lgOk').addEventListener('click',()=>{$('#lgMsg').textContent='';doLogin()});
+/* Hiện / ẩn mật khẩu */
+$('#lgEye')&&$('#lgEye').addEventListener('click',()=>{const i=$('#lgPin'),b=$('#lgEye'),show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');i.focus()});
+/* Quên mật khẩu: máy chủ (Apps Script v25) gửi mật khẩu tạm về Email đã đăng ký trong sheet USERS */
+let FGBUSY=false;
+$('#lgForgot')&&$('#lgForgot').addEventListener('click',async()=>{if(FGBUSY)return;const user=$('#lgUser').value.trim(),er=$('#lgErr'),ms=$('#lgMsg');er.textContent='';ms.textContent='';
+ if(!user){er.textContent='Nhập UserID trước, rồi bấm Quên mật khẩu.';$('#lgUser').focus();return}
+ if(!navigator.onLine){er.textContent='Cần có mạng để lấy lại mật khẩu.';return}
+ FGBUSY=true;const b=$('#lgForgot');b.disabled=true;b.textContent='Đang gửi…';
+ try{const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'forgot',user}),redirect:'follow'});let j=null;try{j=await r.json()}catch(e){}
+  if(j&&j.ok)ms.textContent=j.message||'Nếu UserID có Email đăng ký, mật khẩu tạm đã được gửi. Kiểm tra hộp thư (cả mục Spam).';
+  else er.textContent=j&&j.error&&!/missing id|^AUTH:/i.test(j.error)?String(j.error).replace(/\bPIN\b/g,'mật khẩu'):'Máy chủ chưa hỗ trợ Quên mật khẩu (cần Apps Script v25). Liên hệ quản lý.'}
+ catch(e){er.textContent='Không kết nối được máy chủ. Kiểm tra mạng.'}finally{FGBUSY=false;b.disabled=false;b.textContent='Quên mật khẩu?'}});
+$('#lgPin')&&$('#lgPin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}});
+$('#lgUser')&&$('#lgUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lgPin').focus()}});
+$('#accOut')&&$('#accOut').addEventListener('click',doLogout);
+$('#accIn')&&$('#accIn').addEventListener('click',()=>needLogin());
+function loadSettings(){if(window.loadAud)loadAud();try{paintAcc()}catch(e){}$('#sEmp').value=SET.empId||'';$('#sName').value=SET.empName||'';$('#sUrl').value=SET.endpoint||DEFAULT_ENDPOINT;$('#sUrl').readOnly=!endpointUnlocked;$('#epBox').classList.toggle('open',endpointUnlocked);$('#sUnlock').textContent=endpointUnlocked?'Khóa lại':'Mở khóa';$('#sReset').hidden=!endpointUnlocked;$('#sLk').textContent=endpointUnlocked?'Đang mở':'Đã khóa';$('#sLockNote').textContent=endpointUnlocked?'Nhập địa chỉ mới rồi bấm Lưu cài đặt.':'Địa chỉ mặc định được khóa. Địa chỉ này cố định theo bản app, không đổi trên máy.';$('#sRes').textContent=''}
 function pwOpen(){$('#pw').hidden=false;$('#pwIn').value='';$('#pwErr').textContent='';setTimeout(()=>$('#pwIn').focus(),50)}
 function pwClose(){$('#pw').hidden=true}
-function pwTry(){if($('#pwIn').value!==ENDPOINT_PASSWORD){$('#pwErr').textContent='Mật khẩu chưa đúng. Thử lại.';$('#pwIn').select();return}endpointUnlocked=true;pwClose();loadSettings();$('#sUrl').focus();toast('Đã mở khóa địa chỉ nhận dữ liệu.')}
-$('#sUnlock').addEventListener('click',()=>{if(endpointUnlocked){endpointUnlocked=false;loadSettings()}else pwOpen()});
+function pwTry(){pwClose()}
+$('#sUnlock').addEventListener('click',()=>{if(endpointUnlocked){endpointUnlocked=false;loadSettings()}else if(isAdmin()){endpointUnlocked=true;loadSettings();$('#sUrl').focus();toast('Đã mở khóa địa chỉ nhận dữ liệu.')}else toast('Địa chỉ nhận dữ liệu cố định theo bản app. Cần đổi thì cập nhật bản app mới.',4000)});
 $('#pwOk').addEventListener('click',pwTry);$('#pwNo').addEventListener('click',pwClose);
 $('#pwIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pwTry()}if(e.key==='Escape')pwClose()});
 $('#pw').addEventListener('click',e=>{if(e.target.id==='pw')pwClose()});
 $('#sReset').addEventListener('click',()=>{$('#sUrl').value=DEFAULT_ENDPOINT});
-$('#sSave').addEventListener('click',async()=>{try{const empId=$('#sEmp').value.trim(),empName=$('#sName').value.trim();if(!empId){toast('Vui lòng nhập Mã NV.',3000);$('#sEmp').focus();return}const nextEndpoint=endpointUnlocked?$('#sUrl').value.trim():(SET.endpoint||DEFAULT_ENDPOINT);if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(nextEndpoint)){toast('Địa chỉ Google Apps Script không hợp lệ.',3500);return}SET={empId,empName,endpoint:nextEndpoint,gps:true};LS.set('fv_settings',SET);endpointUnlocked=false;loadSettings();paintWho();toast('Đã lưu cài đặt.');await autoFirst();await flush()}catch(e){}});
+$('#sSave').addEventListener('click',async()=>{try{if(!AUTH){toast('Cần đăng nhập trước.',3000);needLogin();return}const empId=authId(),empName=AUTH.user.name||'';const nextEndpoint=endpointUnlocked?$('#sUrl').value.trim():(SET.endpoint||DEFAULT_ENDPOINT);if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(nextEndpoint)){toast('Địa chỉ Google Apps Script không hợp lệ.',3500);return}SET={empId,empName,endpoint:nextEndpoint,gps:true};LS.set('fv_settings',SET);endpointUnlocked=false;loadSettings();paintWho();toast('Đã lưu cài đặt.');await autoFirst();await flush()}catch(e){}});
 $('#sTest').addEventListener('click',async()=>{const u=($('#sUrl').value||CFG.endpoint||'').trim(),r=$('#sRes');if(!u){r.textContent='Chưa nhập địa chỉ.';return}r.textContent='Đang kiểm tra…';
  try{const x=await fetch(u+(u.includes('?')?'&':'?')+'ping=1',{redirect:'follow'}),j=await x.json();r.textContent=j&&j.ok?'Kết nối tốt.':'Máy chủ trả lời nhưng không đúng định dạng.'}catch(e){r.textContent='Không kết nối được. Kiểm tra mạng hoặc địa chỉ.'}});
 $('#sWipe')&&$('#sWipe').addEventListener('click',async()=>{try{
@@ -1354,7 +1427,8 @@ let DEF=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e
 (async function(){try{paintNet();paintWho();const d=draftLoad();if(!d){$('#day').value=todayISO();$('#start').value=nowHM()}await autoFirst();if(d&&typeof d.first==='boolean'){$('#first').checked=d.first;$('#pm').checked=!!d.pm;firstToggle()}sumUpdate();tmPaint();await cleanup();await paintQ();getGeo(5000).catch(()=>{});flush().catch(()=>{});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
- if(!SET.empId){const h=$('#hint');h.style.display='block';h.innerHTML='Lần đầu dùng: vào <b>Cài đặt</b>, nhập Mã NV (và Tên NV) rồi bấm Lưu cài đặt.<br><button type="button" class="s go" data-go="set">Mở Cài đặt →</button>'}}catch(e){}})();
+ }catch(e){}try{paintAcc()}catch(e){}if(!authTok())needLogin(LS.get('fv_auth',null)?'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.':'');else if(localStorage.getItem('fv_audit_dirty'))auditKick()})();
+addEventListener('online',()=>{if(localStorage.getItem('fv_audit_dirty'))auditKick()});setInterval(()=>{try{if(!document.hidden&&localStorage.getItem('fv_audit_dirty'))auditKick()}catch(e){}},300000);
 
 /* ================= V3 – PHASE 1: OUTLET MASTER ================= */
 (function(){
@@ -1544,19 +1618,33 @@ function rptXlsx(){const X=window.XB,st=X.S0(),S=o=>st.get(o),C=X.XC,W='FFFFFF',
  ['Outlet Code','Outlet Name','Ranking','Type','Address','Outlet Type','Sales','Route'].forEach((h,i)=>xPut(g,1,i+1,h,S({f:C.ink,c:W,b:1,sz:9,h:'center',w:1})));g.ht[1]=30;
  DB.forEach((o,i)=>{const z=i%2?{f:C.zb}:{};[o.code,o.name,o.rank,o.type,o.addr,o.otype,o.sname||o.scode,o.route].forEach((v,ci)=>xPut(g,i+2,ci+1,v||'',S(Object.assign({bd:{b:['thin',C.ln]},h:[0,2,3].includes(ci)?'center':null,ind:[0,2,3].includes(ci)?0:1},z))))});
  let kx=null;try{kx=window.HTR?HTR.sheet(X,S,C,W):null}catch(e){console.error(e)}return X.build(kx?[s,d,kx,g]:[s,d,g],st)}
-function rptExport(){if(!DB.length){toast('Chưa có dữ liệu để xuất.',2500);return}try{dl(rptXlsx(),'Visit_Audit_Report_'+todayISO()+'.xlsx');toast('Đã xuất file Excel.')}catch(e){toast('Lỗi xuất file: '+e.message,4000)}}
+function rptExport(){if(!DB.length){toast('Chưa có dữ liệu để xuất.',2500);return}try{dl(rptXlsx(),'Visit_Audit_Report_'+todayISO()+'.xlsx');toast('Đã xuất file Excel.');setTimeout(()=>uploadReport(false),1500)}catch(e){toast('Lỗi xuất file: '+e.message,4000)}}
 let PUSHING=false;
-async function pushAudit(){if(PUSHING)return;const url=String((SET.endpoint||DEFAULT_ENDPOINT)||'').trim();
- if(!DB.length){toast('Chưa có outlet để gửi.',3000);return}
- if(!url){toast('Chưa có địa chỉ gửi dữ liệu. Vào Cài đặt → Gửi dữ liệu.',4500);return}
+async function pushAudit(silent){const auto=silent===true;if(PUSHING){if(auto&&window.auditKick)auditKick();return}const url=String((SET.endpoint||DEFAULT_ENDPOINT)||'').trim();
+ if(!DB.length){if(!auto)toast('Chưa có outlet để gửi.',3000);return}
+ if(!url){if(!auto)toast('Chưa có địa chỉ gửi dữ liệu. Vào Cài đặt → Gửi dữ liệu.',4500);return}
+ if(!authTok()){if(!auto){toast('Cần đăng nhập để gửi.',3000);needLogin()}return}
+ try{localStorage.removeItem('fv_audit_dirty')}catch(e){}
  PUSHING=true;const bs=['#oPush','#rptPush','#mPush'].map(x=>$(x)).filter(Boolean);bs.forEach(b=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent='Đang gửi…'});
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),90000);
- try{const payload={action:'visit_audit',mode:'upsert',appVersion:'v3',sentAt:new Date().toISOString(),empId:SET.empId||'',empName:SET.empName||'',depot:(()=>{const d=LS.get('fv_depot',null);return d?{name:d.name||'Kho / NPP',lat:d.lat,lon:d.lon,latlng:d.lat+', '+d.lon,maps:'https://www.google.com/maps?q='+d.lat+','+d.lon}:null})(),depotName:(LS.get('fv_depot',null)||{}).name||'',depotLat:(LS.get('fv_depot',null)||{}).lat??'',depotLon:(LS.get('fv_depot',null)||{}).lon??'',outlets:DB.map(o=>{const r={};FK.forEach(f=>r[f]=o[f]==null?'':o[f]);r.rankSrc=o.rankSrc||'';return r}),audits:(()=>{const RK=LS.get('fv_rank_actual',{}),AT=LS.get('fv_actual_travel',{}),ES=LS.get('fv_route_est',{}),PH=LS.get('fv_route_pics',{}),SN=LS.get('fv_route_pics_sent',{}),ks=[...new Set([...Object.keys(RK),...Object.keys(AT),...Object.keys(PH),...Object.keys(LS.get('fv_route_note',{}))])];return ks.map(k=>{const[d,...c]=k.split('|'),p=PH[k]||{},b=x=>x?String(x).split(',')[1]||'':'';return{key:k,day:d,code:c.join('|'),rankActual:RK[k]||'',actualMin:AT[k]==null?'':Math.round(AT[k]*100)/100,estMin:ES[k]==null?'':Math.round(ES[k]/60*100)/100,note:(LS.get('fv_route_note',{})[k]||''),doneNo:(()=>{const O=LS.get('fv_done_order',{});if(!O[k])return '';return Object.keys(O).filter(x=>x.split('|')[0]===d).sort((a,b)=>O[a]-O[b]).indexOf(k)+1})(),doneAt:(()=>{const v=(LS.get('fv_done_order',{})||{})[k];return v?new Date(Math.floor(v)).toISOString():''})(),isFirst:((LS.get('fv_first2',{})||{})[d]||{}).am===c.join('|')?1:'',...(()=>{const G=(LS.get('fv_visit_geo',{})||{})[k];return G?{geoLat:G.lat,geoLon:G.lon,geoAcc:G.acc,devM:G.dist,arrAt:G.arr&&G.t?new Date(G.t).toISOString():''}:{}})(),pic1:p[1]&&SN[k+'|1']!==p[1].length?b(p[1]):'',pic2:p[2]&&SN[k+'|2']!==p[2].length?b(p[2]):''}})})()};
+ try{const payload={action:'visit_audit',mode:'upsert',appVersion:'v4',token:authTok(),sentAt:new Date().toISOString(),empId:SET.empId||'',empName:SET.empName||'',depot:(()=>{const d=LS.get('fv_depot',null);return d?{name:d.name||'Kho / NPP',lat:d.lat,lon:d.lon,latlng:d.lat+', '+d.lon,maps:'https://www.google.com/maps?q='+d.lat+','+d.lon}:null})(),depotName:(LS.get('fv_depot',null)||{}).name||'',depotLat:(LS.get('fv_depot',null)||{}).lat??'',depotLon:(LS.get('fv_depot',null)||{}).lon??'',outlets:DB.map(o=>{const r={};FK.forEach(f=>r[f]=o[f]==null?'':o[f]);r.rankSrc=o.rankSrc||'';return r}),audits:(()=>{const RK=LS.get('fv_rank_actual',{}),AT=LS.get('fv_actual_travel',{}),ES=LS.get('fv_route_est',{}),PH=LS.get('fv_route_pics',{}),SN=LS.get('fv_route_pics_sent',{}),ks=[...new Set([...Object.keys(RK),...Object.keys(AT),...Object.keys(PH),...Object.keys(LS.get('fv_route_note',{}))])];return ks.map(k=>{const[d,...c]=k.split('|'),p=PH[k]||{},b=x=>x?String(x).split(',')[1]||'':'';return{key:k,day:d,code:c.join('|'),rankActual:RK[k]||'',actualMin:AT[k]==null?'':Math.round(AT[k]*100)/100,estMin:ES[k]==null?'':Math.round(ES[k]/60*100)/100,note:(LS.get('fv_route_note',{})[k]||''),doneNo:(()=>{const O=LS.get('fv_done_order',{});if(!O[k])return '';return Object.keys(O).filter(x=>x.split('|')[0]===d).sort((a,b)=>O[a]-O[b]).indexOf(k)+1})(),doneAt:(()=>{const v=(LS.get('fv_done_order',{})||{})[k];return v?new Date(Math.floor(v)).toISOString():''})(),isFirst:((LS.get('fv_first2',{})||{})[d]||{}).am===c.join('|')?1:'',...(()=>{const G=(LS.get('fv_visit_geo',{})||{})[k];return G?{geoLat:G.lat,geoLon:G.lon,geoAcc:G.acc,devM:G.dist,arrAt:G.arr&&G.t?new Date(G.t).toISOString():''}:{}})(),pic1:p[1]&&SN[k+'|1']!==p[1].length?b(p[1]):'',pic2:p[2]&&SN[k+'|2']!==p[2].length?b(p[2]):''}})})()};
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow',signal:ac.signal});let j=null;try{j=await r.json()}catch(e){}
-  if(r.ok&&j&&j.ok){const PH=LS.get('fv_route_pics',{}),SN={};Object.keys(PH).forEach(k=>[1,2].forEach(n=>{if(PH[k][n])SN[k+'|'+n]=PH[k][n].length}));LS.set('fv_route_pics_sent',SN)}if(r.ok&&j&&j.ok)toast('Gửi xong: '+j.inserted+' mới, '+j.updated+' cập nhật'+(j.skipped&&j.skipped.length?', bỏ qua '+j.skipped.length:'')+'. Sheet hiện có '+j.total+' outlet.',5500);
-  else toast('Máy chủ từ chối: '+(j&&j.error||('HTTP '+r.status)),5000)}
- catch(e){toast(navigator.onLine?'Không gửi được. Kiểm tra địa chỉ Apps Script.':'Đang mất mạng, hãy gửi lại khi có mạng.',4500)}
+  if(r.ok&&j&&j.ok){const PH=LS.get('fv_route_pics',{}),SN={};Object.keys(PH).forEach(k=>[1,2].forEach(n=>{if(PH[k][n])SN[k+'|'+n]=PH[k][n].length}));LS.set('fv_route_pics_sent',SN);authFile(j);setTimeout(()=>uploadReport(true),4000)}if(r.ok&&j&&j.ok)toast((auto?'Đã tự gửi Visit Audit: ':'Gửi xong: ')+j.inserted+' mới, '+j.updated+' cập nhật'+(j.skipped&&j.skipped.length?', bỏ qua '+j.skipped.length:'')+'. Sheet hiện có '+j.total+' outlet.'+(j.syncWarn?' '+j.syncWarn:''),auto?3500:5500);
+  else{try{localStorage.setItem('fv_audit_dirty','1')}catch(x){}if(authBad(j))needLogin('Phiên đăng nhập hết hạn hoặc tài khoản bị khóa.');else if(!auto)toast('Máy chủ từ chối: '+(j&&j.error||('HTTP '+r.status)),5000)}}
+ catch(e){try{localStorage.setItem('fv_audit_dirty','1')}catch(x){}if(!auto)toast(navigator.onLine?'Không gửi được. Kiểm tra địa chỉ Apps Script.':'Đang mất mạng, hãy gửi lại khi có mạng.',4500)}
  finally{clearTimeout(to);PUSHING=false;bs.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t})}}
+window.pushAudit=pushAudit;
+/* V4: tự đẩy file Excel Visit Audit Report lên Drive > Field Visit > Report > <UserID - Họ tên> (Apps Script v22) */
+let UPREP=false;
+async function uploadReport(silent){const auto=silent===true;if(UPREP||!DB.length||!authTok()||!navigator.onLine)return false;UPREP=true;
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),120000);
+ try{const name='Visit_Audit_Report_'+authId()+'_'+todayISO()+'.xlsx',b=await b64(await rptXlsx());
+  const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report_xlsx',token:authTok(),name,b64:b}),redirect:'follow',signal:ac.signal});let j=null;try{j=await r.json()}catch(e){}
+  if(r.ok&&j&&j.ok){LS.set('fv_report_up',{at:Date.now(),name,file:j.file,folder:j.folder});toast('Đã lưu báo cáo vào folder Report: '+name,auto?3000:4500);return true}
+  if(authBad(j))needLogin('Phiên đăng nhập hết hạn hoặc tài khoản bị khóa.');else if(!auto)toast('Chưa lưu được báo cáo lên Drive: '+(j&&j.error||(j&&j.pong?'Apps Script chưa cập nhật v22.':'HTTP '+r.status)),5000);return false}
+ catch(e){if(!auto)toast('Chưa lưu được báo cáo lên Drive. Kiểm tra mạng.',4000);return false}
+ finally{clearTimeout(to);UPREP=false}}
+window.uploadReport=uploadReport;
 window.renderReport=renderReport;window.loadAud=()=>{const e=$('#sAud');if(e)e.value=(SET.endpoint||DEFAULT_ENDPOINT)||''};
 $('#mPush').onclick=pushAudit;$('#rptPush').onclick=pushAudit;$('#rptExp').onclick=rptExport;
 if($('#sAudSave'))$('#sAudSave').onclick=()=>{const u=$('#sAud').value.trim(),r=$('#sAudRes');if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){r.textContent='Địa chỉ chưa đúng. Cần có dạng https://script.google.com/macros/s/…/exec';return}u?LS.set('fv_audit_url',u):LS.del('fv_audit_url');r.textContent=u?'Đã lưu địa chỉ.':'Đã xóa địa chỉ.';toast(u?'Đã lưu địa chỉ Google Sheet.':'Đã xóa địa chỉ Google Sheet.')};
@@ -1619,7 +1707,7 @@ window.GR=(function(){
   if(/intermediate|waypoint|preference/i.test(e.message))return await call(P,m,'TRAFFIC_AWARE');throw e}}
  const ep=()=>{try{const u=typeof endpoint==='function'?endpoint():'';return /^https:\/\/script\.google(usercontent)?\.com\//.test(u)?u:''}catch(x){return ''}};
  /* Không có API key: lấy qua Apps Script (Code.gs v20, dịch vụ Maps của Google, chế độ ô tô) */
- async function viaAS(P){const u=ep();if(!u)throw new Error('Chưa có link Apps Script');const r=await fetch(u+(u.includes('?')?'&':'?')+'route='+encodeURIComponent(P.map(o=>(+o.lat).toFixed(6)+','+(+o.lon).toFixed(6)).join(';')));const j=await r.json().catch(()=>({}));
+ async function viaAS(P){const u=ep();if(!u)throw new Error('Chưa có link Apps Script');const r=await fetch(u+(u.includes('?')?'&':'?')+'route='+encodeURIComponent(P.map(o=>(+o.lat).toFixed(6)+','+(+o.lon).toFixed(6)).join(';'))+'&token='+encodeURIComponent(typeof authTok==='function'?authTok():''));const j=await r.json().catch(()=>({}));
   if(!j.ok)throw new Error(j.error||('Apps Script HTTP '+r.status));if(!j.legs)throw new Error('Apps Script chưa có chức năng tính tuyến, cần Code.gs v20');if(j.legs.length!==P.length-1)throw new Error('Apps Script không trả về tuyến');
   return j.legs.map((l,k)=>{const g=[].concat(...(l.p||[]).map(dec));return{d:+l.d||0,t:+l.t||0,tb:+l.tb||+l.t||0,g:g.length>1?g:[[+P[k].lat,+P[k].lon],[+P[k+1].lat,+P[k+1].lon]],src:'G',m:'DRIVE',via:'AS',tr:!!l.tr}})}
  const C=new Map();
