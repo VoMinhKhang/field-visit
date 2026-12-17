@@ -728,7 +728,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
  </div>
 </form></section>
 <section class="v" id="v-hist"><div class="card"><h2 id="hTitle">Trạng thái gửi</h2><div class="row"><button class="s" id="flush" style="flex: 1 1 0%;">Gửi tất cả đang chờ</button></div></div><div id="hList"></div></section>
-<section class="v" id="v-rec"><div class="rc-top"><div><h2>Tổng hợp ghé thăm</h2></div><label class="rc-up">Import<input type="file" id="recFile" style="display: none;" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><button type="button" class="rc-up" id="recExp">Export</button></div><div class="note" id="recNote"></div><div id="recBody"></div></section>
+<section class="v" id="v-rec"><div class="rc-top"><div><h2>Tổng hợp ghé thăm</h2></div><button type="button" class="rc-up" id="impOpen">Import</button><input type="file" id="recFile" style="display: none;" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button type="button" class="rc-up" id="recExp">Export</button></div><div class="imp-bar"><button type="button" class="s" id="impList">📋 Visit Report đã Import</button><button type="button" class="s" id="impLog">🕘 Lịch sử Import</button></div><div class="note" id="recNote"></div><div id="recBody"></div></section>
 <section class="v" id="v-set">
  <div class="card" id="accBox">
   <h2>Tài khoản</h2>
@@ -818,7 +818,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
 <script>
 window.addEventListener('unhandledrejection',e=>{e.preventDefault()});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbxaBQqBPwHm9U_CkHJb5Z9LHxiZaAhZF2vDSZdrbdFYgXk0eZykazkWT1LjVHJgmaXQoQ/exec';
+const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbxvjMt6Snv2MkWIxRIHTeszuJdA_XWnvDlxeIGk-obFsg3xGSUNb8NUO8Mm5CvH-4A_/exec';
 const CFG=Object.assign({endpoint:DEFAULT_ENDPOINT,token:'',loaiHinh:[],gps:true},window.APP_CONFIG||{});
 CFG.endpoint=DEFAULT_ENDPOINT;
 const pad=n=>String(n).padStart(2,'0'),nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1506,6 +1506,10 @@ function mxH(S){const R=['A','B','C','D'],cn=(t,x)=>S.filter(o=>(!t||o.type===t)
  return '<table class="tbl mx"><thead><tr><th>Type / Ranking</th>'+R.map(x=>'<th>'+x+'</th>').join('')+'<th>Tổng</th></tr></thead><tbody>'+['Coverage','Potential'].map(t=>{const r=R.map(x=>cn(t,x));return `<tr><td><b>${t}</b></td>${r.map(n=>`<td>${n}</td>`).join('')}<td><b>${r.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join('')+`<tr class="mtot"><td>Tổng</td>${R.map(x=>`<td>${cn(null,x)}</td>`).join('')}<td>${S.length}</td></tr></tbody></table>`}
 const pc1=(n,T)=>T?(n/T*100).toFixed(1)+'%':'–',fdt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
 function grp(S,kf){const m=new Map();S.forEach(o=>kf(o).forEach(k=>{let e=m.get(k);if(!e){e={k,n:0,cv:0,pt:0,A:0,B:0,C:0,D:0};m.set(k,e)}e.n++;if(o.type==='Coverage')e.cv++;else e.pt++;if(e[o.rank]!=null)e[o.rank]++}));return [...m.values()]}
+/* Phần 1 – TOTAL OUTLETS = số Outlet ĐÃ ĐÁNH GIÁ (giả định: đã đánh giá = đã chọn Rank thực tế), không phải tổng Outlet Master.
+   audits = tổng số lượt Audit (1 Outlet × nhiều Thứ = nhiều lượt); total = số Outlet duy nhất; pending = Outlet trong phạm vi chưa đánh giá. */
+function evalStats(){const RK=LS.get('fv_rank_actual',{}),M=new Map(DB.map(o=>[o.code,o])),keys=Object.keys(RK).filter(k=>RK[k]&&M.has(k.split('|').slice(1).join('|'))),codes=new Set(keys.map(k=>k.split('|').slice(1).join('|'))),E=codes.size,ecv=[...codes].filter(c=>M.get(c).type==='Coverage').length;
+ return{scope:DB.length,total:E,audits:keys.length,pending:DB.length-E,cv:ecv,pt:E-ecv}}
 function rptStats(){const S=DB,T=S.length,cv=S.filter(o=>o.type==='Coverage').length,pt=T-cv,rk={};['A','B','C','D'].forEach(x=>rk[x]=S.filter(o=>o.rank===x).length);
  const di=x=>{const i=DAYS.indexOf(x.k);return i<0?9:i};
  const sales=grp(S,o=>[[o.scode,o.sname].filter(Boolean).join(' – ')||'(Chưa gán Sales)']).sort((a,b)=>b.n-a.n),
@@ -1535,7 +1539,14 @@ function renderReport(){const body=$('#rptBody');if(!body)return;const st=rptSta
  if(!T){body.innerHTML='<div class="card"><div class="empty"><div class="ei">📊</div>Chưa có dữ liệu. Vào tab Audit và import file điểm bán.<br><button type="button" class="s go" data-go="out">Đi tới tab Audit →</button></div></div>';return}
  const RC={A:'#1d7a4a',B:'#2c7fb8',C:'#9a6a00',D:'#c43d2f'},mr=(ic,l,v,sb)=>`<div class="mr"><i>${ic}</i><div class="mt"><b>${esc(l)}</b>${sb?'<small>'+sb+'</small>':''}</div><div class="mv">${v}<u>outlet</u></div></div>`,
   sub=e=>`Coverage ${e.cv} · Potential ${e.pt} · A ${e.A} · B ${e.B} · C ${e.C} · D ${e.D}`,cap=(L,n,ic)=>L.slice(0,n).map(e=>mr(ic,e.k,e.n,sub(e))).join('')+(L.length>n?`<div class="note" style="padding:8px 0 10px">Còn ${L.length-n} nhóm khác, xem đủ trong Export.</div>`:'');
- let h=`<div class="hero"><div class="hk main"><span>Tổng điểm bán</span><b>${T}</b><div class="pb"><i style="width:${cv/T*100}%"></i></div><small>Coverage ${pc1(cv,T)} · Potential ${pc1(pt,T)}</small></div>`+
+ const EV=evalStats();
+ let h=`<h3 class="sec" style="margin-top:0">Kết quả đánh giá (Visit Audit)</h3><div class="kpis">`+
+  `<div class="kpi" style="border-left:4px solid var(--acc)"><b>${EV.total}</b><span>TOTAL OUTLETS<br><small>Outlet đã đánh giá · Coverage ${EV.cv} · Potential ${EV.pt}</small></span></div>`+
+  `<div class="kpi" style="border-left:4px solid #9a6a00"><b>${EV.pending}</b><span>PENDING EVALUATION<br><small>Outlet trong phạm vi chưa đánh giá</small></span></div>`+
+  `<div class="kpi"><b>${EV.audits}</b><span>Lượt Audit<br><small>1 Outlet đánh giá ở nhiều Thứ = nhiều lượt</small></span></div>`+
+  `<div class="kpi"><b>${EV.scope}</b><span>Phạm vi (Outlet Master)<br><small>Đã đánh giá ${pc1(EV.total,EV.scope)}</small></span></div></div>`+
+  `<div class="note" style="margin:6px 0 12px">TOTAL OUTLETS = số Outlet duy nhất đã có Rank thực tế (giả định "đã đánh giá" – chờ xác nhận). PASSED / FAILED / PASS RATE: chưa có tiêu chí xác nhận – cần bổ sung.</div>`+
+  `<h3 class="sec">Phạm vi Outlet Master</h3><div class="hero"><div class="hk main"><span>Outlet trong phạm vi</span><b>${T}</b><div class="pb"><i style="width:${cv/T*100}%"></i></div><small>Coverage ${pc1(cv,T)} · Potential ${pc1(pt,T)}</small></div>`+
   `<div class="hk vis"><b>${rk.A+rk.B}</b><span>Outlet nhóm A + B (${pc1(rk.A+rk.B,T)})</span><div class="dbar" style="margin:10px 0 2px">${['A','B','C','D'].filter(x=>rk[x]>0).map(x=>`<i style="flex:${rk[x]};background:${RC[x]}"></i>`).join('')}</div><div class="chips">${['A','B','C','D'].map(x=>`<div><b style="color:${RC[x]}">${rk[x]}</b><span>Rank ${x}<br>${pc1(rk[x],T)}</span></div>`).join('')}</div></div></div>`;
  let BRK=`<h3 class="sec">Phân bổ Ranking theo Type</h3><div class="grp" style="padding:6px 10px">${mxH(DB)}</div>`;
  BRK+=`<h3 class="sec">Theo Sales</h3><div class="grp">${cap(st.sales,20,'👤')}</div>`;
@@ -1568,7 +1579,8 @@ function audData(){const RK=LS.get('fv_rank_actual',{}),AT=LS.get('fv_actual_tra
   return{L,cnt,ch,rows}}
 window.FVR={audData,db:()=>DB};
 function rptRows(st){const {T,cv,pt,rk}=st,R=[],G=(n,L)=>L.forEach(e=>R.push([n,e.k,e.n,`Coverage ${e.cv} · Potential ${e.pt} · A ${e.A} · B ${e.B} · C ${e.C} · D ${e.D}`]));
- R.push(['Tổng quan','Total Outlets',T,''],['Tổng quan','Total Coverage Outlets',cv,pc1(cv,T)],['Tổng quan','Total Potential Outlets',pt,pc1(pt,T)]);
+ {const EV=evalStats();R.push(['Kết quả đánh giá','TOTAL OUTLETS (Outlet đã đánh giá)',EV.total,'Coverage '+EV.cv+' · Potential '+EV.pt],['Kết quả đánh giá','PENDING EVALUATION',EV.pending,'Trong phạm vi '+EV.scope+' outlet'],['Kết quả đánh giá','Lượt Audit',EV.audits,''],['Kết quả đánh giá','PASSED / FAILED / PASS RATE','','Chưa có tiêu chí xác nhận – cần bổ sung'])}
+ R.push(['Phạm vi Outlet Master','Outlet trong phạm vi',T,''],['Tổng quan','Total Coverage Outlets',cv,pc1(cv,T)],['Tổng quan','Total Potential Outlets',pt,pc1(pt,T)]);
  ['A','B','C','D'].forEach(x=>R.push(['Ranking','Ranking '+x,rk[x],pc1(rk[x],T)]));
  ['Coverage','Potential'].forEach(t=>{const f=DB.filter(o=>o.type===t),c=x=>f.filter(o=>o.rank===x).length;R.push(['Type / Ranking',t,f.length,'A '+c('A')+' · B '+c('B')+' · C '+c('C')+' · D '+c('D')])});
  G('Theo Sales',st.sales);G('Theo thứ viếng thăm',st.days);G('Theo Route',st.routes);G('Theo Outlet Type',st.otypes);
@@ -1585,7 +1597,8 @@ function rptXlsx(){const X=window.XB,st=X.S0(),S=o=>st.get(o),C=X.XC,W='FFFFFF',
  xRng(s,3,2,8,(SET.empName?SET.empName+' · ':'')+(SET.empId||'')+'   ·   '+T+' outlet   ·   Xuất lúc '+now.toLocaleString('vi-VN'),S({f:C.ink,c:'A9BBD2',sz:9,ind:1}));s.ht[3]=20;s.ht[4]=10;
  const card=(c1,c2,t,v,nf,col,sub,bar)=>{xRng(s,5,c1,c2,t,S({f:C.bg,c:C.mut,b:1,sz:8,ind:1,bd:Object.assign({t:['thick',bar]},gap)}));xRng(s,6,c1,c2,v,S({f:C.bg,c:col,b:1,sz:22,h:'left',ind:1,nf:typeof v==='number'?nf:null,bd:gap}));xRng(s,7,c1,c2,sub,S({f:C.bg,c:C.mut,sz:9,ind:1,bd:Object.assign({b:['thin',C.ln]},gap)}))};
  const dmin=sa-se,dp=se?dmin/se:null;
- card(2,2,'TOTAL OUTLETS',T,'0',C.ink,'Coverage '+cv+' · Potential '+pt,C.acc);
+ const EV=evalStats();
+ card(2,2,'TOTAL OUTLETS',EV.total,'0',C.ink,'Đã đánh giá · Pending '+EV.pending+' / '+EV.scope,C.acc);
  card(3,4,'ĐÃ ĐÁNH GIÁ RANK',nr,'0',C.ink,nr?('Giữ '+ch.same+' · Lên '+ch.up+' · Xuống '+ch.down):'Chưa có dữ liệu',C.acc);
  {const lr=nr?(ch.up+ch.down)/nr:null,lc=lr==null?C.ink:lr<=.3?C.ok:lr<=.5?C.wn:C.no;card(5,6,'RANK LỆCH',lr==null?'–':lr,'0.0%',lc,nr?(ch.up+ch.down)+'/'+nr+' điểm · ▲'+ch.up+' ▼'+ch.down:'Chưa có dữ liệu',lr==null?C.acc:lc)}
  card(7,8,'LỆCH DI CHUYỂN',dp==null?'–':dp,'+0%;-0%;0%',dp==null?C.ink:dp>.2?C.no:dp>0?C.wn:C.ok,tr.length?tr.length+' chặng · '+(dmin>=0?'+':'−')+Math.round(Math.abs(dmin))+' phút':'Chưa có dữ liệu',dp==null?C.acc:dp>.2?C.no:dp>0?C.wn:C.ok);
@@ -2257,4 +2270,208 @@ const fb=document.querySelector('details.fbox');if(fb){const cnt=()=>{const n=[.
 /* Ẩn thông báo lần đầu sau khi đã lưu Mã NV */
 const sv=document.getElementById('sSave');if(sv)sv.addEventListener('click',()=>setTimeout(()=>{const v=document.getElementById('sEmp').value.trim();if(v){const h=document.getElementById('hint');if(h)h.style.display='none'}},200));
 })();</script>
+<style id="imp-css">
+.imp-bar{display:flex;gap:8px;margin:0 0 10px}.imp-bar button{flex:1;min-height:42px;font-size:.88rem}
+.modal .sheet.wiz{max-width:980px;max-height:92vh;overflow:auto;padding:18px 16px}
+.wiz h3{display:flex;align-items:center;justify-content:space-between;gap:8px}.wiz h3 .x{min-height:36px;width:40px;padding:0;flex:none}
+.wiz h4{margin:16px 0 6px;font-size:.95rem;color:var(--ink)}
+.wiz .step{border:1px solid var(--line2,#dbe3ec);border-radius:12px;padding:10px 12px;margin-top:10px}
+.wiz .mapg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 12px}
+.wiz .mapg label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut)}.wiz .mapg label b{color:var(--ink);font-weight:600}
+.wiz .mapg select{min-height:38px;padding:4px 8px;font-size:.88rem}
+.wiz .tw{overflow:auto;max-height:46vh;border:1px solid var(--line2,#dbe3ec);border-radius:10px}
+.wiz table.it{border-collapse:collapse;font-size:.8rem;width:100%;white-space:nowrap}
+.wiz table.it th{position:sticky;top:0;background:#1f2a44;color:#fff;padding:6px 8px;text-align:left;font-weight:600}
+.wiz table.it td{padding:5px 8px;border-bottom:1px solid #eef0f6}
+.wiz tr.er td{background:#fdeaee}.wiz tr.du td{background:#fff4dc}.wiz tr.wa td:first-child{box-shadow:inset 3px 0 #e0a100}
+.wiz .st{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wiz .st div{background:#f4f3ff;border-radius:10px;padding:8px 10px}.wiz .st b{display:block;font-size:1.25rem}.wiz .st span{font-size:.78rem;color:var(--mut)}
+.wiz .st .bad b{color:var(--no)}.wiz .st .ok b{color:var(--ok)}.wiz .st .wn b{color:var(--wn)}
+.wiz .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.wiz .acts button{flex:1 1 180px}
+.wiz .flt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.wiz .flt input,.wiz .flt select{min-height:38px;padding:4px 8px;font-size:.88rem}
+.wiz .pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:.85rem}.wiz .pg button{min-height:34px;padding:0 12px}
+.wiz a.oc{color:var(--acc);cursor:pointer;text-decoration:underline}
+</style>
+<script>
+/* =====================================================================
+   V4 – IMPORT VISIT REPORT (Phần 4 Master Prompt)
+   File Visit Report có sẵn (.xlsx / .csv) → nhận diện cột → mapping → kiểm tra → xác nhận → lưu Google Sheet "Visit Import" (Apps Script v26).
+   Không tự tạo giá trị cho trường thiếu. Bản ghi lỗi / trùng KHÔNG được Import và KHÔNG bị xóa khỏi file.
+   ===================================================================== */
+(function(){
+const IMPF=[
+ ['vdate','Visit Date',1,['visit date','day visit','ngay','ngay ghe tham','ngay vieng tham','date','ngay ghe']],
+ ['scode','Sales Code',1,['employee id','ma nv','sales code','ma nhan vien','sr code','ma sr','salesman code']],
+ ['sname','Sales Name',0,['employee name','ten nv','sales name','ten nhan vien','sr name','ten sr']],
+ ['routeCode','Route',0,['route','tuyen','ma tuyen','route code']],
+ ['ocode','Outlet Code',1,['outlet id','outlet code','ma kh','ma diem ban','customer code','ma khach hang']],
+ ['oname','Outlet Name',0,['outlet name','ten kh','ten diem ban','customer name','ten khach hang']],
+ ['otype','Outlet Type',0,['outlet type','loai hinh','loai hinh diem ban']],
+ ['vday','Visit Day (kế hoạch)',0,['visit day','thu','thu vieng tham']],
+ ['planned','Planned Visit',0,['planned visit','ke hoach','planned']],
+ ['actual','Actual Visit',0,['actual visit','thuc te','actual']],
+ ['cin','Check-in Time',0,['check in time','checkin time','visit start time','start time','gio vao','gio bat dau']],
+ ['cout','Check-out Time',0,['check out time','checkout time','visit end time','end time','gio ra','gio ket thuc']],
+ ['dur','Duration (phút)',0,['duration','time at outlet','thoi gian ghe','thoi gian tai diem']],
+ ['travel','Travel Time (phút)',0,['travel time','thoi gian di chuyen']],
+ ['lng','Longitude',0,['longitude','lng','lon','long','kinh do']],
+ ['lat','Latitude',0,['latitude','lat','vi do']],
+ ['gps','GPS Status',0,['gps status','trang thai gps']],
+ ['vstatus','Visit Status',0,['visit status','visit route status','trang thai','trang thai vieng tham']],
+ ['order','Order Placed',0,['order placed','don hang','co don']],
+ ['nBrands','Brand Count',0,['brand count','so brands','so brand']],
+ ['nSKUs','SKU Count',0,['sku count','so skus','so sku']],
+ ['acts','Activities Done',0,['activities done','thao tac']],
+ ['remarks','Remarks',0,['remarks','notes','note','ghi chu']]];
+const nrm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const SYN={};IMPF.forEach(f=>f[3].forEach(s=>SYN[s]=f[0]));
+const fmap=h=>SYN[nrm(h)];
+const P2=n=>String(n).padStart(2,'0');
+const hm=v=>{if(v==null||v==='')return '';if(typeof v==='number'){if(v<0)return null;const m=Math.round((v%1)*1440);return P2(Math.floor(m/60)%24)+':'+P2(m%60)}
+ const s=String(v).trim(),m=/(?:^|\s|T)(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(AM|PM))?\s*$/i.exec(s);if(!m)return null;let h=+m[1];if(m[3]){h=h%12+(/pm/i.test(m[3])?12:0)}return h<24&&+m[2]<60?P2(h)+':'+P2(m[2]):null};
+const mins=v=>{if(v==null||v==='')return '';if(typeof v==='number')return v>0&&v<1?Math.round(v*1440*10)/10:v;const s=String(v).trim(),m=/^(\d{1,3}):(\d{2})$/.exec(s);if(m)return Math.round((+m[1]+(+m[2])/60)*10)/10;const n=parseFloat(s.replace(',','.'));return isNaN(n)?null:n};
+const num=v=>{if(v==null||v==='')return '';const n=typeof v==='number'?v:parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const okDay=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3]?s:null};
+const day=v=>{if(v==null||v==='')return '';if(typeof v==='number')return v>20000&&v<80000?okDay(isoFrom(v)):null;const s=String(v).trim();const r=isoFrom(s);if(r)return okDay(r);const m=/^(\d{1,2})-(\d{1,2})-(\d{4})/.exec(s);return m?okDay(m[3]+'-'+P2(m[2])+'-'+P2(m[1])):null};
+const txt=v=>v==null?'':typeof v==='number'&&Number.isInteger(v)?String(v):String(v).trim();
+
+/* ---------- Đọc file ---------- */
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/,1)[0]||'',d=(first.split(';').length>first.split(',').length)?';':(first.split('\t').length>first.split(',').length?'\t':',');
+ const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+ if(f!==''||r.length){r.push(f);rows.push(r)}return rows.map(a=>a.map(x=>x===''?null:x))}
+function headerRow(rows){let best=-1,bs=1;rows.slice(0,15).forEach((r,i)=>{const sc=new Set((r||[]).map(fmap).filter(Boolean)).size;if(sc>bs){bs=sc;best=i}});return best}
+async function readAll(file){const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='xls')throw new Error('File .xls (Excel 97-2003) chưa đọc được. Mở bằng Excel rồi "Lưu thành" .xlsx hoặc .csv.');
+ if(ext==='csv'||ext==='txt'){const rows=parseCSV(await file.text());return [{name:'(CSV)',rows}]}
+ if(ext!=='xlsx')throw new Error('Chỉ nhận file .xlsx hoặc .csv.');
+ await readXlsx(file,true);const names=(window.__SH||[]).slice(),out=[];for(const n of names){try{out.push({name:n,rows:await readXlsx(file,true,n)})}catch(e){out.push({name:n,rows:[],err:e.message})}}return out}
+
+/* ---------- Kiểm tra ---------- */
+function validate(S){const {rows,hr,map}=S,H=rows[hr]||[],data=rows.slice(hr+1),idx={};Object.keys(map).forEach(k=>{if(map[k]!=='')idx[k]=+map[k]});
+ const used=new Set(Object.values(idx)),extraCols=H.map((h,i)=>[h,i]).filter(x=>x[0]!=null&&x[0]!==''&&!used.has(x[1]));
+ const DBm=(window.OM&&OM.db())||[],om=new Map(DBm.map(o=>[String(o.code).trim().toUpperCase(),o])),sales=new Set(DBm.map(o=>String(o.scode||'').trim().toUpperCase()).filter(Boolean));
+ const hasM=om.size>0,seen=new Set(),out=[];
+ data.forEach((r,j)=>{if(!r||!r.some(v=>v!=null&&String(v).trim()!==''))return;const g=k=>idx[k]==null?'':r[idx[k]];const e=[],w=[],x={rowNo:hr+j+2};
+  x.vdate=day(g('vdate'));x.scode=txt(g('scode'));x.sname=txt(g('sname'));x.routeCode=txt(g('routeCode'));x.ocode=txt(g('ocode'));x.oname=txt(g('oname'));x.otype=txt(g('otype'));x.vday=txt(g('vday'));x.planned=txt(g('planned'));x.actual=txt(g('actual'));
+  x.cin=hm(g('cin'));x.cout=hm(g('cout'));x.dur=mins(g('dur'));x.travel=mins(g('travel'));x.lng=num(g('lng'));x.lat=num(g('lat'));x.gps=txt(g('gps'));x.vstatus=txt(g('vstatus'));x.order=txt(g('order'));x.nBrands=num(g('nBrands'));x.nSKUs=num(g('nSKUs'));x.acts=txt(g('acts'));x.remarks=txt(g('remarks'));
+  if(!x.ocode)e.push('Thiếu Outlet Code');if(!x.scode)e.push('Thiếu Sales Code');
+  if(x.vdate===null)e.push('Ngày Visit không hợp lệ');else if(!x.vdate)e.push('Thiếu Visit Date');
+  if(x.cin===null)e.push('Check-in sai định dạng');if(x.cout===null)e.push('Check-out sai định dạng');
+  if(x.cin&&x.cout&&x.cout<x.cin)e.push('Check-out sớm hơn Check-in');
+  if(x.dur===null)e.push('Duration sai định dạng');if(x.travel===null)w.push('Travel Time sai định dạng');
+  ['nBrands','nSKUs','lat','lng','dur','travel'].forEach(k=>{if(x[k]===null)x[k]=''});['cin','cout','vdate'].forEach(k=>{if(x[k]===null)x[k]=''});
+  const gpsHas=x.lat!==''&&x.lng!=='';if(!gpsHas)w.push('Thiếu GPS');else if(Math.abs(x.lat)>90||Math.abs(x.lng)>180||(x.lat===0&&x.lng===0))w.push('GPS không hợp lệ');
+  if(hasM&&x.ocode){const o=om.get(x.ocode.toUpperCase());if(!o)w.push('Outlet không có trong Outlet Master');else if(x.routeCode&&o.route&&String(o.route).trim().toUpperCase()!==x.routeCode.toUpperCase())w.push('Route khác Outlet Master ('+o.route+')')}
+  if(hasM&&x.scode&&!sales.has(x.scode.toUpperCase()))w.push('Sales Code không có trong Outlet Master');
+  const k=[x.vdate,x.scode,x.ocode,x.cin].map(v=>String(v).toUpperCase()).join('|');let st=e.length?'err':'ok';if(!e.length){if(seen.has(k))st='dup';else seen.add(k)}
+  x.extra={};extraCols.forEach(([h,i])=>{const v=r[i];if(v!=null&&v!=='')x.extra[String(h)]=v});if(!Object.keys(x.extra).length)delete x.extra;
+  out.push({x,e,w,st,gpsHas,raw:r})});
+ const c=t=>out.filter(t).length;
+ return {list:out,hasM,extraCols:extraCols.map(a=>String(a[0])),
+  stat:{total:out.length,valid:c(o=>o.st==='ok'),invalid:c(o=>o.st==='err'),dup:c(o=>o.st==='dup'),missOcode:c(o=>!o.x.ocode),notInMaster:c(o=>o.w.some(z=>/^Outlet không có/.test(z))),missScode:c(o=>!o.x.scode),salesNotIn:c(o=>o.w.some(z=>/^Sales Code không/.test(z))),missGps:c(o=>!o.gpsHas),badGps:c(o=>o.w.includes('GPS không hợp lệ')),warn:c(o=>o.st==='ok'&&o.w.length)}}}
+
+/* Đối chiếu với sheet tổng hợp (nếu file có): tìm nhãn "Điểm đã ghé" ở các sheet khác, so với số dòng chi tiết */
+function reconcile(F,S,V){const notes=[];F.sheets.forEach(s=>{if(s.name===S.name)return;let found=null;s.rows.forEach((r,i)=>(r||[]).forEach((v,j)=>{if(found==null&&/^diem da ghe$/.test(nrm(v))){const below=(s.rows[i+1]||[])[j];if(typeof below==='number')found=below}}));
+  if(found!=null)notes.push(found===V.stat.total?`✔ Sheet tổng hợp "${esc(s.name)}" ghi ${found} lượt ghé = ${V.stat.total} dòng chi tiết.`:`⚠ Sheet tổng hợp "${esc(s.name)}" ghi ${found} lượt ghé, dữ liệu chi tiết có ${V.stat.total} dòng. Cần kiểm tra lại file nguồn.`)
+  else if(s.rows.length)notes.push(`Sheet "${esc(s.name)}" là dữ liệu tổng hợp / khác: giữ nguyên trong file gốc, không Import.`)});return notes}
+
+/* ---------- Giao diện ---------- */
+let W=null,F=null,S=null,V=null;
+function modal(title){if(W)W.remove();W=document.createElement('div');W.className='modal';W.innerHTML=`<div class="sheet wiz" role="dialog" aria-modal="true"><h3><span>${title}</span><button type="button" class="s x" aria-label="Đóng">✕</button></h3><div class="wb"></div></div>`;document.body.appendChild(W);W.querySelector('.x').onclick=()=>{W.remove();W=null};return W.querySelector('.wb')}
+function need(){if(typeof authTok==='function'&&authTok())return true;toast('Cần đăng nhập.',2500);if(window.needLogin)needLogin();return false}
+async function post(body){const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:authTok()},body)),redirect:'follow'});let j=null;try{j=await r.json()}catch(e){}
+ if(j&&authBad(j)){needLogin('Phiên đăng nhập hết hạn hoặc tài khoản bị khóa.');throw new Error('Cần đăng nhập lại')}
+ if(!j||!j.ok){const m=j&&j.error||('HTTP '+r.status);throw new Error(/missing id|bad json/i.test(m)||(j&&j.pong)?'Apps Script chưa cập nhật v26 (chưa có Import).':m)}return j}
+const csv=(rows)=>'﻿'+rows.map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+const KEYS=IMPF.map(f=>f[0]);
+
+function openWizard(){if(!need())return;const b=modal('Import Visit Report');F=S=V=null;
+ b.innerHTML=`<p class="note" style="margin:0">Đưa file Visit Report đã xuất từ hệ thống (Excel .xlsx hoặc CSV) vào Field Visit. App tự nhận diện cột, bạn kiểm tra lại mapping, xem lỗi, rồi xác nhận Import. Bản ghi lỗi hoặc trùng không được Import; dữ liệu cũ không bị ghi đè.</p>
+ <div class="step"><h4 style="margin-top:0">Bước 1 · Chọn file</h4><input type="file" id="iwFile" accept=".xlsx,.csv,.xls"><div class="note" id="iwFileN"></div></div><div id="iwRest"></div>`;
+ b.querySelector('#iwFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=b.querySelector('#iwFileN');n.textContent='Đang đọc file…';b.querySelector('#iwRest').innerHTML='';
+  try{const sheets=await readAll(f);F={file:f,name:f.name,sheets};
+   const sc=sheets.map(s=>{const hr=headerRow(s.rows);return{s,hr,score:hr<0?0:new Set((s.rows[hr]||[]).map(fmap).filter(Boolean)).size}}).sort((a,b)=>b.score-a.score);
+   if(!sc.length||sc[0].score<2)throw new Error('Không nhận diện được bảng dữ liệu Visit (cần ít nhất 2 cột như Outlet Code, Sales Code, Visit Date…).');
+   n.innerHTML=`${esc(f.name)} · ${sheets.length} sheet: ${sheets.map(s=>esc(s.name)+' ('+s.rows.length+' dòng)').join(', ')}`;pickSheet(sc[0].s.name)}
+  catch(err){n.innerHTML='<span style="color:var(--no)">'+esc(err.message)+'</span>'}}}
+function pickSheet(name){const s=F.sheets.find(x=>x.name===name),hr=headerRow(s.rows),H=s.rows[hr]||[],map={};
+ IMPF.forEach(f=>{const i=H.findIndex(h=>fmap(h)===f[0]);map[f[0]]=i<0?'':String(i)});S={name,rows:s.rows,hr,map};renderMap()}
+function renderMap(){const R=W.querySelector('#iwRest'),H=S.rows[S.hr]||[];
+ const opts=sel=>'<option value="">— Không có trong file —</option>'+H.map((h,i)=>h==null||h===''?'':`<option value="${i}"${String(i)===sel?' selected':''}>${esc(h)}</option>`).join('');
+ R.innerHTML=`<div class="step"><h4 style="margin-top:0">Bước 2 · Sheet dữ liệu chi tiết</h4>${F.sheets.length>1?`<select id="iwSheet">${F.sheets.map(s=>`<option${s.name===S.name?' selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}<div class="note">Dòng tiêu đề: dòng ${S.hr+1} · ${Math.max(0,S.rows.length-S.hr-1)} dòng dữ liệu.</div></div>
+ <div class="step"><h4 style="margin-top:0">Bước 3 · Mapping cột <small style="font-weight:400;color:var(--mut)">(* bắt buộc · app tự nhận diện, sửa nếu sai)</small></h4><div class="mapg">${IMPF.map(f=>`<label><b>${f[1]}${f[2]?' *':''}</b><select data-k="${f[0]}">${opts(S.map[f[0]])}</select></label>`).join('')}</div><div class="note" id="iwExtra"></div></div><div id="iwCheck"></div>`;
+ const ss=R.querySelector('#iwSheet');if(ss)ss.onchange=()=>pickSheet(ss.value);
+ R.querySelectorAll('select[data-k]').forEach(x=>x.onchange=()=>{S.map[x.dataset.k]=x.value;runCheck()});runCheck()}
+function runCheck(){V=validate(S);const st=V.stat,C=W.querySelector('#iwCheck');
+ W.querySelector('#iwExtra').innerHTML=V.extraCols.length?'Cột trong file không thuộc danh sách chuẩn (vẫn được lưu nguyên giá trị vào cột "Cột khác"): '+V.extraCols.map(esc).join(', '):'';
+ const miss=IMPF.filter(f=>S.map[f[0]]==='').map(f=>f[1]);
+ const rc=reconcile(F,S,V);
+ const box=(cls,v,l)=>`<div class="${cls}"><b>${v}</b><span>${l}</span></div>`;
+ const pv=V.list.slice(0,30);
+ C.innerHTML=`<div class="step"><h4 style="margin-top:0">Bước 4 · Kiểm tra dữ liệu</h4><div class="st">${box('',st.total,'Total Records')+box('ok',st.valid,'Valid Records (sẽ Import)')+box(st.invalid?'bad':'',st.invalid,'Invalid Records')+box(st.dup?'wn':'',st.dup,'Duplicate Records (trong file)')+box(st.missOcode?'bad':'',st.missOcode,'Missing Outlet Code')+box(st.notInMaster?'wn':'',V.hasM?st.notInMaster:'–','Outlet không có trong Master')+box(st.missScode?'bad':'',st.missScode,'Missing Sales Code')+box(st.salesNotIn?'wn':'',V.hasM?st.salesNotIn:'–','Sales không có trong hệ thống')+box(st.missGps?'wn':'',st.missGps,'Missing GPS')+box(st.badGps?'wn':'',st.badGps,'GPS không hợp lệ')}</div>
+ <div class="note" style="margin-top:8px">${V.hasM?'Đối chiếu với Outlet Master đang có trên máy ('+((OM.db()||[]).length)+' outlet).':'⚠ Chưa có Outlet Master trên máy (tab Audit) nên chưa đối chiếu Outlet / Sales / Route.'} Bản ghi trùng với dữ liệu đã Import trước đó sẽ do máy chủ bỏ qua khi Import.</div>
+ ${miss.length?`<div class="note">Trường không có trong file (để trống, không tự điền): ${miss.map(esc).join(', ')}.</div>`:''}
+ ${rc.length?`<div class="note">${rc.join('<br>')}</div>`:''}
+ <h4>Xem trước ${pv.length}/${V.list.length} dòng</h4><div class="tw"><table class="it"><thead><tr><th>Dòng</th><th>Trạng thái</th><th>Visit Date</th><th>Sales Code</th><th>Sales Name</th><th>Outlet Code</th><th>Outlet Name</th><th>Check-in</th><th>Check-out</th><th>Duration</th><th>Visit Status</th><th>Lỗi / Cảnh báo</th></tr></thead><tbody>${pv.map(o=>{const x=o.x;return `<tr class="${o.st==='err'?'er':o.st==='dup'?'du':o.w.length?'wa':''}"><td>${x.rowNo}</td><td>${o.st==='err'?'✖ Lỗi':o.st==='dup'?'⧉ Trùng':'✔ Hợp lệ'}</td><td>${esc(x.vdate)}</td><td>${esc(x.scode)}</td><td>${esc(x.sname)}</td><td>${esc(x.ocode)}</td><td>${esc(x.oname)}</td><td>${esc(x.cin)}</td><td>${esc(x.cout)}</td><td>${esc(x.dur)}</td><td>${esc(x.vstatus)}</td><td>${esc(o.e.concat(o.w).join('; '))}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="acts"><button type="button" class="s" id="iwErr"${st.invalid+st.dup+st.warn?'':' disabled'}>Xuất danh sách lỗi / cảnh báo (CSV)</button><button type="button" class="s" id="iwView">Xem phân tích (không lưu)</button><button type="button" id="iwGo"${st.valid?'':' disabled'}>Import ${st.valid} bản ghi hợp lệ</button></div><div class="note" id="iwRes"></div></div>`;
+ C.querySelector('#iwErr').onclick=exportErr;C.querySelector('#iwView').onclick=viewOnly;C.querySelector('#iwGo').onclick=doImport}
+function exportErr(){const H=S.rows[S.hr]||[],rows=[['Dòng trong file','Trạng thái','Lỗi','Cảnh báo'].concat(H.map(h=>h==null?'':String(h)))];
+ V.list.filter(o=>o.st!=='ok'||o.w.length).forEach(o=>rows.push([o.x.rowNo,o.st==='err'?'Lỗi':o.st==='dup'?'Trùng trong file':'Hợp lệ (có cảnh báo)',o.e.join('; '),o.w.join('; ')].concat(H.map((h,i)=>{const v=o.raw[i];return v==null?'':v}))));
+ dl(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),'Import_Loi_'+F.name.replace(/\.[^.]+$/,'')+'_'+todayISO()+'.csv');toast('Đã xuất danh sách lỗi.')}
+async function toRecap(){try{if(/\.xlsx$/i.test(F.name)){const r=await readXlsx(F.file);if(r.length)return r}}catch(e){}
+ return V.list.filter(o=>o.st==='ok').map(o=>{const x=o.x;return{empId:x.scode,empName:x.sname,maKH:x.ocode,tenKH:x.oname,loaiHinh:x.otype,day:x.vdate,start:x.cin,end:x.cout,route:x.vstatus,order:x.order,nBrands:x.nBrands,nSKUs:x.nSKUs,note:x.remarks,brands:'',skus:'',shift:'',dist:'',arrive:'',meetStart:'',meetEnd:''}})}
+async function viewOnly(){try{RECAP_FILE={name:F.name+' (chưa lưu)',rows:await toRecap()};W.remove();W=null;show('rec');renderRecap();toast('Đang xem phân tích từ file, chưa lưu lên máy chủ.',3500)}catch(e){toast('Lỗi: '+e.message,4000)}}
+async function doImport(){const st=V.stat,ok=V.list.filter(o=>o.st==='ok');
+ if(!confirm(`Import ${ok.length} bản ghi hợp lệ từ "${F.name}" lên Google Sheet?\n\n${st.invalid} bản ghi lỗi và ${st.dup} bản ghi trùng trong file sẽ KHÔNG được Import.\nBản ghi trùng với dữ liệu đã có sẽ được bỏ qua, không ghi đè.`))return;
+ const btn=W.querySelector('#iwGo'),res=W.querySelector('#iwRes');btn.disabled=true;
+ const d=new Date(),id='IMP-'+d.getFullYear()+P2(d.getMonth()+1)+P2(d.getDate())+'-'+P2(d.getHours())+P2(d.getMinutes())+P2(d.getSeconds())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+ const batch={id,fileName:F.name,sheet:S.name,total:st.total,valid:st.valid,invalid:st.invalid,dupFile:st.dup,missOutlet:st.missOcode+st.notInMaster,missSales:st.missScode+st.salesNotIn,missGps:st.missGps};
+ const rows=ok.map(o=>Object.assign({},o.x,{warnings:o.w.join('; ')}));let ins=0,dup=0;
+ try{for(let i=0;i<rows.length;i+=400){res.textContent=`Đang Import ${Math.min(i+400,rows.length)}/${rows.length}…`;const j=await post({action:'visit_import',batch:Object.assign({},batch,{final:i+400>=rows.length}),rows:rows.slice(i,i+400)});ins+=j.inserted;dup+=j.duplicate}
+  res.innerHTML=`<b style="color:var(--ok)">✔ Import xong (Import ID ${esc(id)}):</b> ${ins} bản ghi mới${dup?`, ${dup} bản ghi trùng với dữ liệu đã có (bỏ qua, không ghi đè)`:''}. Lỗi / trùng trong file: ${st.invalid+st.dup} (không Import).`;
+  btn.textContent='Đã Import';try{RECAP_FILE={name:F.name,rows:await toRecap()}}catch(e){}toast('Đã Import '+ins+' bản ghi.',3500)}
+ catch(e){res.innerHTML='<span style="color:var(--no)">✖ '+esc(e.message)+(ins?` (đã Import ${ins} bản ghi trước khi lỗi – xem Lịch sử Import)`:'')+'</span>';btn.disabled=false}}
+
+/* ---------- Tra cứu dữ liệu đã Import ---------- */
+let L=null,PG=0;
+async function openList(){if(!need())return;const b=modal('Visit Report đã Import');
+ b.innerHTML=`<div class="flt"><label class="note">Từ ngày<input type="date" id="ilFrom"></label><label class="note">Đến ngày<input type="date" id="ilTo"></label><label class="note">Sales<select id="ilSales"><option value="">Tất cả</option></select></label><label class="note">Route<select id="ilRoute"><option value="">Tất cả</option></select></label><label class="note">Visit Status<select id="ilSt"><option value="">Tất cả</option></select></label><label class="note">Outlet (mã / tên)<input type="search" id="ilQ" placeholder="Tìm Outlet…"></label></div>
+ <div class="acts" style="margin-top:8px"><button type="button" class="s" id="ilLoad">Tải dữ liệu</button><button type="button" class="s" id="ilReset">Reset Filter</button><button type="button" class="s" id="ilExp">Export (CSV)</button><button type="button" class="s" id="ilAna">Phân tích chi tiết</button></div><div id="ilBody"><div class="note" style="margin-top:10px">Đang tải…</div></div>`;
+ const g=i=>b.querySelector(i);g('#ilLoad').onclick=loadList;g('#ilReset').onclick=()=>{['#ilFrom','#ilTo','#ilQ'].forEach(i=>g(i).value='');['#ilSales','#ilRoute','#ilSt'].forEach(i=>g(i).value='');loadList()};
+ ['#ilSales','#ilRoute','#ilSt'].forEach(i=>g(i).onchange=()=>{PG=0;renderList()});g('#ilQ').oninput=()=>{PG=0;renderList()};
+ g('#ilExp').onclick=()=>{const F2=filtered();if(!F2.length){toast('Không có dữ liệu.',2500);return}const K=['vdate','scode','sname','routeCode','ocode','oname','otype','vday','planned','actual','cin','cout','dur','travel','lng','lat','gps','vstatus','order','nBrands','nSKUs','acts','remarks','warnings','importId','fileName'];
+  dl(new Blob([csv([K.map(k=>(IMPF.find(f=>f[0]===k)||[0,k])[1])].concat(F2.map(r=>K.map(k=>r[k]))))],{type:'text/csv;charset=utf-8'}),'Visit_Report_Import_'+todayISO()+'.csv');toast('Đã xuất '+F2.length+' dòng.')};
+ g('#ilAna').onclick=()=>{const F2=filtered();if(!F2.length){toast('Không có dữ liệu.',2500);return}RECAP_FILE={name:'Visit Report đã Import ('+F2.length+' dòng)',rows:F2.map(x=>({empId:x.scode,empName:x.sname,maKH:x.ocode,tenKH:x.oname,loaiHinh:x.otype,day:x.vdate,start:x.cin,end:x.cout,route:x.vstatus,order:x.order,nBrands:x.nBrands,nSKUs:x.nSKUs,note:x.remarks,brands:'',skus:'',shift:'',dist:'',arrive:'',meetStart:'',meetEnd:''}))};W.remove();W=null;show('rec');renderRecap();toast('Phân tích '+F2.length+' dòng đã Import.',3000)};
+ loadList()}
+async function loadList(){const b=W.querySelector('#ilBody');b.innerHTML='<div class="note" style="margin-top:10px">Đang tải…</div>';
+ try{const j=await post({action:'visit_import_list',from:W.querySelector('#ilFrom').value,to:W.querySelector('#ilTo').value});L=j.rows.map(r=>{const o={};j.keys.forEach((k,i)=>o[k]=r[i]);['cin','cout'].forEach(k=>{if(o[k]&&!/^\d{2}:\d{2}$/.test(o[k]))o[k]=hm(o[k])||o[k]});return o});PG=0;
+  const fill=(id,k)=>{const s=W.querySelector(id),cur=s.value,vals=[...new Set(L.map(x=>k(x)).filter(Boolean))].sort();s.innerHTML='<option value="">Tất cả</option>'+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')};
+  fill('#ilSales',x=>[x.scode,x.sname].filter(Boolean).join(' – '));fill('#ilRoute',x=>x.routeCode);fill('#ilSt',x=>x.vstatus);renderList(j.truncated?'⚠ Chỉ hiển thị 10.000 dòng mới nhất, hãy lọc theo ngày.':'')}
+ catch(e){b.innerHTML='<div class="note" style="color:var(--no);margin-top:10px">✖ '+esc(e.message)+'</div>'}}
+function filtered(){if(!L)return [];const v=i=>W.querySelector(i).value,s=v('#ilSales'),r=v('#ilRoute'),t=v('#ilSt'),q=nrm(v('#ilQ'));
+ return L.filter(x=>(!s||[x.scode,x.sname].filter(Boolean).join(' – ')===s)&&(!r||x.routeCode===r)&&(!t||x.vstatus===t)&&(!q||nrm(x.ocode+' '+x.oname).includes(q)))}
+function renderList(msg){const b=W.querySelector('#ilBody'),R=filtered(),n=R.length;
+ const uo=new Set(R.map(x=>String(x.ocode).toUpperCase())).size,sd=new Set(R.map(x=>x.scode+'|'+x.vdate)).size,ds=new Set(R.map(x=>x.vdate)).size,ss=new Set(R.map(x=>x.scode)).size;
+ const du=R.map(x=>+x.dur).filter(x=>x>0),avg=du.length?Math.round(du.reduce((a,c)=>a+c,0)/du.length*10)/10:null,io=R.filter(x=>x.cin&&x.cout).length,gp=R.filter(x=>x.lat!==''&&x.lng!==''&&x.lat!=null).length;
+ const on=R.filter(x=>/đúng tuyến|on-route/i.test(x.vstatus)),onOrd=on.filter(x=>/^(có|yes|y|1|true)$/i.test(String(x.order).trim())),hasSt=R.some(x=>x.vstatus);
+ const pc=(a,c)=>c?Math.round(a/c*1000)/10+'%':'–',K=(v,l,f)=>`<div><b>${v}</b><span>${l}${f?'<br><small>'+f+'</small>':''}</span></div>`;
+ const pages=Math.max(1,Math.ceil(n/50));if(PG>=pages)PG=pages-1;const P=R.slice(PG*50,PG*50+50);
+ b.innerHTML=(msg?`<div class="note" style="color:var(--wn)">${msg}</div>`:'')+`<h4>Chỉ tiêu (theo bộ lọc)</h4><div class="st">${K(n,'Actual Visits','= số dòng hợp lệ đã Import')+K(uo,'Outlet duy nhất','= số Outlet Code khác nhau')+K(ss,'Sales')+K(ds,'Ngày')+K(sd?Math.round(n/sd*10)/10:'–','Visit / Sales / ngày','= lượt ÷ (Sales × ngày)')+K(avg==null?'–':avg+' phút','Thời gian visit TB','= TB Duration > 0')+K(pc(io,n),'Có Check-in & Check-out','= dòng có đủ 2 giờ ÷ lượt')+K(gp?pc(gp,n):'Không có dữ liệu','Có GPS','= dòng có Lat & Lng ÷ lượt')+(hasSt?K(pc(on.length,n),'Đúng tuyến','= Visit Status "Đúng tuyến" ÷ lượt')+K(pc(onOrd.length,on.length),'Strike rate trong tuyến','= Đúng tuyến có đơn ÷ Đúng tuyến'):'')}</div>
+ <div class="note">Không tính Planned / Missed / Visit Compliance vì dữ liệu không có kế hoạch (trừ khi file có cột Planned Visit). Bấm mã Outlet để xem lịch sử ghé của Outlet đó.</div>
+ <h4>Chi tiết (${n} dòng)</h4><div class="tw"><table class="it"><thead><tr><th>Visit Date</th><th>Sales Code</th><th>Sales Name</th><th>Route</th><th>Outlet Code</th><th>Outlet Name</th><th>Check-in</th><th>Check-out</th><th>Duration</th><th>Visit Status</th><th>Đơn</th><th>Cảnh báo</th><th>Import ID</th></tr></thead><tbody>${P.map(x=>`<tr${x.warnings?' class="wa"':''}><td>${esc(x.vdate)}</td><td>${esc(x.scode)}</td><td>${esc(x.sname)}</td><td>${esc(x.routeCode)}</td><td><a class="oc" data-oc="${esc(x.ocode)}">${esc(x.ocode)}</a></td><td>${esc(x.oname)}</td><td>${esc(x.cin)}</td><td>${esc(x.cout)}</td><td>${esc(x.dur)}</td><td>${esc(x.vstatus)}</td><td>${esc(x.order)}</td><td>${esc(x.warnings)}</td><td>${esc(x.importId)}</td></tr>`).join('')||'<tr><td colspan="13">Không có dữ liệu.</td></tr>'}</tbody></table></div>
+ <div class="pg"><button type="button" class="s" data-p="-1"${PG?'':' disabled'}>‹ Trước</button><span>Trang ${PG+1}/${pages}</span><button type="button" class="s" data-p="1"${PG<pages-1?'':' disabled'}>Sau ›</button></div>`;
+ b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{PG+=+x.dataset.p;renderList()});b.querySelectorAll('a.oc').forEach(a=>a.onclick=()=>{W.querySelector('#ilQ').value=a.dataset.oc;PG=0;renderList()})}
+
+/* ---------- Lịch sử Import ---------- */
+async function openLog(){if(!need())return;const b=modal('Lịch sử Import');b.innerHTML='<div class="note">Đang tải…</div>';
+ try{const j=await post({action:'import_log'}),H=j.head,ix=k=>H.indexOf(k);
+  b.innerHTML=j.rows.length?`<div class="note">Hủy 1 lần Import chỉ đánh dấu "Đã hủy" cho các dòng của lần đó (không xóa), để Import lại file đã sửa. Chỉ người đã Import được hủy.</div><div class="tw" style="margin-top:8px"><table class="it"><thead><tr><th>Imported At</th><th>File</th><th>Total</th><th>Valid</th><th>Invalid</th><th>Trùng trong file</th><th>Trùng đã có</th><th>Đã Import</th><th>Thiếu Outlet</th><th>Thiếu Sales</th><th>Thiếu GPS</th><th>Trạng thái</th><th></th></tr></thead><tbody>${j.rows.map(r=>`<tr><td>${esc(r[ix('Imported At')]?new Date(r[ix('Imported At')]).toLocaleString('vi-VN'):'')}</td><td title="${esc(r[0])}">${esc(r[ix('File Name')])}</td>${['Total Records','Valid Records','Invalid Records','Duplicate (trong file)','Duplicate (đã có)','Imported Records','Missing Outlet','Missing Sales','Missing GPS'].map(k=>`<td>${esc(r[ix(k)])}</td>`).join('')}<td>${esc(r[ix('Status')])}</td><td>${r[ix('Status')]==='Đã hủy'?'':`<button type="button" class="d" data-c="${esc(r[0])}" style="min-height:32px;padding:0 10px">Hủy</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="note">Chưa có lần Import nào.</div>';
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=async()=>{if(!confirm('Hủy lần Import '+x.dataset.c+'?\nCác dòng của lần này được đánh dấu "Đã hủy" (không xóa) và không còn xuất hiện trong báo cáo.'))return;x.disabled=true;try{const k=await post({action:'import_cancel',importId:x.dataset.c});toast('Đã hủy '+k.cancelled+' dòng.',3000);openLog()}catch(e){toast(e.message,4000);x.disabled=false}})}
+ catch(e){b.innerHTML='<div class="note" style="color:var(--no)">✖ '+esc(e.message)+'</div>'}}
+
+const bi=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',fn)};
+bi('impOpen',openWizard);bi('impList',openList);bi('impLog',openLog);
+window.FVIMP={validate,headerRow,fmap,hm,mins,day,parseCSV,readAll,IMPF,openWizard,openList,openLog};
+})();
+</script>
 </body></html>
