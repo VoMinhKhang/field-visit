@@ -781,7 +781,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
   
   <div id="oImp"></div></div>
  <div class="card"><h2>Danh sách điểm bán <span id="oCnt" class="note"></span></h2>
-  <details class="fbox"><summary>Bộ lọc <b id="oFn"></b></summary><div class="oflt"><select id="oT"><option value="">Type: All</option><option>Coverage</option><option>Potential</option></select><select id="oR"><option value="">Ranking: All</option><option>A</option><option>B</option><option>C</option><option>D</option></select><select id="oO"></select><select id="oS"></select><select id="oRt"></select><select id="oD"><option value="">Thứ viếng thăm: All</option><option>Thứ Hai</option><option>Thứ Ba</option><option>Thứ Tư</option><option>Thứ Năm</option><option>Thứ Sáu</option><option>Thứ Bảy</option></select></div></details>
+  <details class="fbox"><summary>Bộ lọc <b id="oFn"></b></summary><div class="oflt"><select id="oT"><option value="">Type: All</option><option>Coverage</option><option>Potential</option></select><select id="oR"><option value="">Ranking: All</option><option>A</option><option>B</option><option>C</option><option>D</option></select><select id="oO"></select><select id="oS"></select><select id="oRt"></select><select id="oD"><option value="">Thứ viếng thăm: All</option><option>Thứ Hai</option><option>Thứ Ba</option><option>Thứ Tư</option><option>Thứ Năm</option><option>Thứ Sáu</option><option>Thứ Bảy</option></select><select id="oW"><option value="">Tuần đi: All</option><option>Mọi tuần</option><option>Tuần lẻ</option><option>Tuần chẵn</option></select></div></details>
   <div class="fvq"><input id="oQ" type="search" placeholder="Tìm mã / tên / địa chỉ điểm bán…"></div>
   <div><table class="tbl olist"><thead><tr><th>Điểm bán</th></tr></thead><tbody id="oBody"></tbody></table></div>
   <div class="opg"><button type="button" class="s" id="oPrev">‹</button><span id="oPg" class="note"></span><button type="button" class="s" id="oNext">›</button></div>
@@ -794,7 +794,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
  <div id="mX" style="margin: 10px 0px 12px;"></div>
  <p class="note" style="margin: 0px 0px 8px;">Bản đồ hiển thị tất cả điểm bán. Chọn 1 thứ: hệ thống tự chọn điểm đầu tiên gần Kho / NPP nhất (chỉ điểm đầu tiên tính thời gian từ Kho / NPP) Khi đã có Rank thực tế, thời gian di chuyển và Ảnh 1, bấm <b>✔ Xác nhận hoàn thành</b> để chốt điểm.</p>
  <div id="mChips"></div>
- <div class="mf" style="margin-top: 4px;"><select id="mS"></select><select id="mT"><option value="">Type: All</option><option>Coverage</option><option>Potential</option></select></div>
+ <div class="mf" style="margin-top: 4px;"><select id="mS"></select><select id="mT"><option value="">Type: All</option><option>Coverage</option><option>Potential</option></select><select id="mW" style="grid-column:1/-1"></select></div>
  <div class="depbox"><div class="dph">🏭 Điểm xuất phát (Kho / NPP)</div><div class="dpr"><label class="fvi"><span>🏭</span><input id="dpName" placeholder="Tên Kho / NPP"></label><label class="fvi"><span>📍</span><input id="dpLL" placeholder="Vĩ độ, Kinh độ (vd: 10.7769, 106.7009)"></label></div><div class="dpr"><button type="button" class="s" id="dpGps">📍 Lấy vị trí</button><button type="button" id="dpSave">Lưu</button><button type="button" class="s" id="dpDel">Xóa</button></div><div class="note" id="dpNote"></div></div>
  <div class="mstat" id="mStat"></div>
  <div id="mapBox"></div>
@@ -806,7 +806,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
  <label class="l">Outlet Name</label><input id="e_name"><label class="l">Ranking</label><select id="e_rank"><option>A</option><option>B</option><option>C</option><option>D</option></select>
  <label class="l">Type</label><select id="e_type"><option>Coverage</option><option>Potential</option></select><label class="l">Address</label><input id="e_addr"><label class="l">Outlet Type</label><input id="e_otype">
  <div class="two"><div><label class="l">Longitude</label><input id="e_lon" inputmode="decimal"></div><div><label class="l">Latitude</label><input id="e_lat" inputmode="decimal"></div></div>
- <div class="two"><div><label class="l">Sales Code</label><input id="e_scode"></div><div><label class="l">Sales Name</label><input id="e_sname"></div></div><label class="l">Route</label><input id="e_route"><label class="l">Thứ viếng thăm</label><input id="e_day" placeholder="Ví dụ: Thứ Hai, Thứ Năm">
+ <div class="two"><div><label class="l">Sales Code</label><input id="e_scode"></div><div><label class="l">Sales Name</label><input id="e_sname"></div></div><label class="l">Route</label><input id="e_route"><label class="l">Thứ viếng thăm</label><input id="e_day" placeholder="Ví dụ: Thứ Hai, Thứ Năm"><label class="l">Tuần đi</label><select id="e_week"><option>Mọi tuần</option><option>Tuần lẻ</option><option>Tuần chẵn</option></select>
  <div class="row" style="margin-top: 12px;"><button type="button" class="s" id="eNo">Hủy</button><button type="button" id="eOk">Lưu</button></div></div></div>
 <footer class="cr">© Design by Khang RTM · All rights reserved</footer>
 </main>
@@ -1432,13 +1432,21 @@ addEventListener('online',()=>{if(localStorage.getItem('fv_audit_dirty'))auditKi
 
 /* ================= V3 – PHASE 1: OUTLET MASTER ================= */
 (function(){
-const KEY='fv_outlet_master',FL=['Outlet Code','Outlet Name','Ranking','Type','Address','Outlet Type','Longitude','Latitude','Sales Code','Sales Name','Route','Visit Day'],FK=['code','name','rank','type','addr','otype','lon','lat','scode','sname','route','day'],REQ=['code','name','rank','type','addr','otype','lon','lat'];
-const AL={code:['outletcode','makh','madiemban','outletid','customercode','ma'],name:['outletname','tenkh','tendiemban','tenoutlet','customername'],rank:['ranking','rank','xephang','hang'],type:['type','phanloai','coveragepotential'],addr:['address','diachi'],otype:['outlettype','loaihinh','loaihinhdiemban'],lon:['longitude','long','lng','lon','kinhdo'],lat:['latitude','lat','vido'],scode:['salescode','manv','manhanvien'],sname:['salesname','tennv','tennhanvien'],route:['route','tuyen','matuyen','tentuyen'],day:['visitday','thuviengtham','ngayviengtham','lichviengtham','thuvieng']};
+const KEY='fv_outlet_master',FL=['Outlet Code','Outlet Name','Ranking','Type','Address','Outlet Type','Longitude','Latitude','Sales Code','Sales Name','Route','Visit Day','Tuần đi'],FK=['code','name','rank','type','addr','otype','lon','lat','scode','sname','route','day','week'],REQ=['code','name','rank','type','addr','otype','lon','lat'];
+const AL={code:['outletcode','makh','madiemban','outletid','customercode','ma'],name:['outletname','tenkh','tendiemban','tenoutlet','customername'],rank:['ranking','rank','xephang','hang'],type:['type','phanloai','coveragepotential'],addr:['address','diachi'],otype:['outlettype','loaihinh','loaihinhdiemban'],lon:['longitude','long','lng','lon','kinhdo'],lat:['latitude','lat','vido'],scode:['salescode','manv','manhanvien'],sname:['salesname','tennv','tennhanvien'],route:['route','tuyen','matuyen','tentuyen'],day:['visitday','thuviengtham','ngayviengtham','lichviengtham','thuvieng'],week:['tuandi','tuanviengtham','tuanvieng','week','weekparity','visitweek','tuanchanle','chanle']};
 const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
 const K=c=>String(c).trim().toUpperCase(),lb=f=>FL[FK.indexOf(f)],num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
 const DAYS=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'],DK={};
 [['thuhai','t2','2','hai','mon','monday'],['thuba','t3','3','ba','tue','tuesday'],['thutu','t4','4','tu','wed','wednesday'],['thunam','t5','5','nam','thursday'],['thusau','t6','6','sau','fri','friday'],['thubay','t7','7','bay','sat','saturday'],['chunhat','cn','8','sun','sunday']].forEach((a,i)=>a.forEach(k=>DK[k]=i));
 const parseDay=v=>{const t=String(v==null?'':v).split(/[,;\/|]+/).map(x=>x.trim()).filter(Boolean),ix=new Set();for(const x of t){const i=DK[norm(x)];if(i==null)return null;ix.add(i)}return [...ix].sort((a,b)=>a-b).map(i=>DAYS[i]).join(', ')},dayHas=(s,d)=>String(s||'').split(', ').includes(d);
+/* Tuần đi: Mọi tuần (F4) / Tuần lẻ (F2-1) / Tuần chẵn (F2-2).
+   Chẵn/lẻ XEN KẼ LIÊN TỤC từ tuần mốc (Thứ Hai 14/12/2026 = Tuần lẻ), tuần bắt đầu Thứ Hai; không reset khi qua năm mới. */
+const WEEKS=['Mọi tuần','Tuần lẻ','Tuần chẵn'],parseWeek=v=>{const n=norm(v);if(!n||['moituan','hangtuan','tatca','all','everyweek','weekly','f4'].includes(n))return 'Mọi tuần';if(['tuanle','le','odd','oddweek','f21'].includes(n))return 'Tuần lẻ';if(['tuanchan','chan','even','evenweek','f22'].includes(n))return 'Tuần chẵn';return null},
+ wk=o=>(o&&WEEKS.includes(o.week))?o.week:'Mọi tuần',weekOk=(o,w)=>!w||wk(o)==='Mọi tuần'||wk(o)===w,
+ isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/864e5+1)/7)},
+ WK_ANCHOR=Date.UTC(2026,11,14),monOf=d=>{const t=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),n=(new Date(t).getUTCDay()+6)%7;return t-n*864e5},
+ weekIdx=(d=new Date())=>Math.round((monOf(d)-WK_ANCHOR)/(7*864e5)),curPar=(d=new Date())=>(((weekIdx(d)%2)+2)%2)===0?'Tuần lẻ':'Tuần chẵn',
+ weekRange=(d=new Date())=>{const m=new Date(monOf(d)),s=new Date(monOf(d)+6*864e5),f=x=>String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0');return f(m)+'–'+f(s)};
 let DB=LS.get(KEY,[]).map(o=>Object.assign(o,{addr:String(o.addr||'').replace(/_x000D_/gi,' ').replace(/\s{2,}/g,' ').trim(),name:String(o.name||'').replace(/_x000D_/gi,' ').trim()})),PG=0,IMP=null,ED=null;const SZ=5;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast('Không lưu được (bộ nhớ trình duyệt đầy). Hãy Backup trước.',5000);return false}};
 const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
@@ -1456,11 +1464,12 @@ function csv(t){t=t.replace(/^\uFEFF/,'');const l=t.split('\n')[0],d=(l.match(/;
 const autoMap=H=>{const m={};FK.forEach(f=>m[f]=H.findIndex(h=>AL[f].includes(norm(h))));return m};
 function check(){const ex=new Set(DB.map(o=>K(o.code))),seen=new Map(),ok=[],bad=[];let nN=0,nU=0,nW=0;
  IMP.rows.forEach((r,i)=>{const g=f=>{const c=IMP.map[f];return c>=0&&r[c]!=null?String(r[c]).replace(/_x000D_/gi,' ').replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim():''},e=[],w=[];
-  const o={code:g('code'),name:g('name'),rank:g('rank').toUpperCase(),type:g('type'),addr:g('addr'),otype:g('otype'),scode:g('scode'),sname:g('sname'),route:g('route'),day:g('day')};
+  const o={code:g('code'),name:g('name'),rank:g('rank').toUpperCase(),type:g('type'),addr:g('addr'),otype:g('otype'),scode:g('scode'),sname:g('sname'),route:g('route'),day:g('day'),week:g('week')};
   ['code','name','addr','otype'].forEach(f=>{if(!o[f])e.push('Thiếu '+lb(f))});
   if(!o.rank)e.push('Thiếu Ranking');else if(!/^[ABCD]$/.test(o.rank))e.push('Ranking không hợp lệ: '+o.rank);
   const t=norm(o.type);if(!t)e.push('Thiếu Type');else if(t==='coverage')o.type='Coverage';else if(t==='potential')o.type='Potential';else e.push('Type không hợp lệ: '+o.type);
   {const dy=parseDay(o.day);if(dy===null)e.push('Thứ viếng thăm không hợp lệ: '+o.day);else o.day=dy}
+  {const wv=parseWeek(o.week);if(wv===null)e.push('Tuần đi không hợp lệ: '+o.week+' (dùng Mọi tuần / Tuần lẻ / Tuần chẵn)');else o.week=wv}
   const lo=num(g('lon')),la=num(g('lat'));if(g('lon')==='')e.push('Thiếu Longitude');else if(lo==null)e.push('Longitude không phải số');if(g('lat')==='')e.push('Thiếu Latitude');else if(la==null)e.push('Latitude không phải số');
   if(lo!=null&&la!=null){if(la>=102&&la<=110&&lo>=8&&lo<=24)e.push('Có thể bị đảo Longitude/Latitude');else if(Math.abs(lo)>180||Math.abs(la)>90)e.push('Tọa độ ngoài phạm vi hợp lệ');else if(lo<102||lo>110||la<8||la>24)w.push('Ngoài phạm vi Việt Nam');o.lon=lo;o.lat=la}
   if(o.code){const k=K(o.code);if(seen.has(k))e.push('Trùng Outlet Code trong file (dòng '+seen.get(k)+')');else seen.set(k,i+2)}
@@ -1481,11 +1490,11 @@ function applyImp(){const mode=(document.querySelector('input[name=oMode]:checke
  if(!todo.length){toast('Không có dòng nào phù hợp chế độ đã chọn.',3500);return}
  if(!confirm(`Xác nhận import: thêm ${todo.length-nU} outlet mới, cập nhật ${nU} outlet đã có?`))return;
  const bak=DB.map(o=>({...o}));let kept=0;
- todo.forEach(x=>{const k=K(x.o.code),n=x.o;if(idx.has(k)){const e=DB[idx.get(k)];['name','type','addr','otype','lon','lat'].forEach(f=>e[f]=n[f]);['scode','sname','route','day'].forEach(f=>{if(n[f])e[f]=n[f]});if(e.rankSrc==='Manual'&&e.rank!==n.rank)kept++;else{e.rank=n.rank;e.rankSrc='Imported'}e.upd=Date.now()}else{DB.push({...n,rankSrc:'Imported',upd:Date.now()});idx.set(k,DB.length-1)}});
+ todo.forEach(x=>{const k=K(x.o.code),n=x.o;if(idx.has(k)){const e=DB[idx.get(k)];['name','type','addr','otype','lon','lat'].forEach(f=>e[f]=n[f]);['scode','sname','route','day'].forEach(f=>{if(n[f])e[f]=n[f]});if(IMP.map.week>=0)e.week=n.week;if(e.rankSrc==='Manual'&&e.rank!==n.rank)kept++;else{e.rank=n.rank;e.rankSrc='Imported'}e.upd=Date.now()}else{DB.push({...n,rankSrc:'Imported',upd:Date.now()});idx.set(k,DB.length-1)}});
  if(!save()){DB=bak;return}
  LS.set('fv_outlet_src',{col:IMP.H[IMP.map.rank]||'',file:IMP.name,sheet:IMP.sheet||''});IMP=null;PG=0;paintImp();renderOut();toast(`Đã import ${todo.length} outlet.`+(kept?` Giữ nguyên ${kept} Ranking chỉnh tay.`:''),4500)}
 /* ---- Hiển thị ---- */
-const view=()=>{const q=norm($('#oQ').value),t=$('#oT').value,r=$('#oR').value,ot=$('#oO').value,s=$('#oS').value,rt=$('#oRt').value,d=$('#oD').value;return DB.filter(o=>(!t||o.type===t)&&(!r||o.rank===r)&&(!ot||o.otype===ot)&&(!s||o.scode+'|'+o.sname===s)&&(!rt||o.route===rt)&&(!d||dayHas(o.day,d))&&(!q||norm(o.code).includes(q)||norm(o.name).includes(q)||norm(o.addr).includes(q)))};
+const view=()=>{const q=norm($('#oQ').value),t=$('#oT').value,r=$('#oR').value,ot=$('#oO').value,s=$('#oS').value,rt=$('#oRt').value,d=$('#oD').value,w=$('#oW').value;return DB.filter(o=>(!t||o.type===t)&&(!r||o.rank===r)&&(!ot||o.otype===ot)&&(!s||o.scode+'|'+o.sname===s)&&(!rt||o.route===rt)&&(!d||dayHas(o.day,d))&&(!w||wk(o)===w)&&(!q||norm(o.code).includes(q)||norm(o.name).includes(q)||norm(o.addr).includes(q)))};
 function opts(sel,pairs,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+pairs.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');sel.value=pairs.some(x=>x[0]===v)?v:''}
 const uq=f=>[...new Set(DB.map(f))].filter(Boolean).sort();
 function renderOut(){const T=DB.length,cv=DB.filter(o=>o.type==='Coverage').length,pt=DB.filter(o=>o.type==='Potential').length,p=n=>T?(n/T*100).toFixed(1)+'%':'–',rk=x=>DB.filter(o=>o.rank===x).length;
@@ -1499,8 +1508,8 @@ function renderOut(){const T=DB.length,cv=DB.filter(o=>o.type==='Coverage').leng
  opts($('#oRt'),uq(o=>o.route).map(x=>[x,x]),'Route: All');
  const V=view(),pages=Math.max(1,Math.ceil(V.length/SZ));if(PG>=pages)PG=pages-1;
  $('#oCnt').textContent=`(${V.length}/${T})`;$('#oPg').textContent=`Trang ${PG+1}/${pages}`;$('#oPrev').disabled=PG<=0;$('#oNext').disabled=PG>=pages-1;
- $('#oBody').innerHTML=V.slice(PG*SZ,PG*SZ+SZ).map(o=>{const ll=o.lat+','+o.lon,meta=[(o.sname||o.scode)?'Sales: '+esc(o.sname||o.scode):'',o.route?'Tuyến: '+esc(o.route):'',o.day?'Thứ: '+esc(o.day):''].filter(Boolean).join(' · ');return `<tr><td class="oc"><div class="o1">${esc(o.code)} · ${esc(o.name)}</div><div class="note">${esc(o.addr)}</div><div class="o2"><span class="bd ${o.type==='Coverage'?'bc':'bp'}">${o.type}</span><span>Rank <b>${o.rank}</b>${o.rankSrc==='Manual'?'*':''}</span><span class="note" style="margin:0">${esc(o.otype)}</span></div>${meta?`<div class="note o3">${meta}</div>`:''}<div class="oa"><a class="s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=${gmTM()}">Chỉ đường</a><a class="s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${ll}">Bản đồ</a></div></td></tr>`}).join('')||'<tr><td class="note">Chưa có dữ liệu. Hãy import file Visit Audit.</td></tr>'}
-const _ro=renderOut;renderOut=function(){_ro();if(window.renderRt)window.renderRt()};window.renderOut=renderOut;window.OM={matrix:mxH,reset:()=>{DB=[];PG=0;IMP=null;paintImp();renderOut()},db:()=>DB,K,mkX,dl,norm,dayHas,DAYS};
+ $('#oBody').innerHTML=V.slice(PG*SZ,PG*SZ+SZ).map(o=>{const ll=o.lat+','+o.lon,meta=[(o.sname||o.scode)?'Sales: '+esc(o.sname||o.scode):'',o.route?'Tuyến: '+esc(o.route):'',o.day?'Thứ: '+esc(o.day)+(wk(o)!=='Mọi tuần'?' ('+wk(o).toLowerCase()+')':''):''].filter(Boolean).join(' · ');return `<tr><td class="oc"><div class="o1">${esc(o.code)} · ${esc(o.name)}</div><div class="note">${esc(o.addr)}</div><div class="o2"><span class="bd ${o.type==='Coverage'?'bc':'bp'}">${o.type}</span><span>Rank <b>${o.rank}</b>${o.rankSrc==='Manual'?'*':''}</span><span class="note" style="margin:0">${esc(o.otype)}</span></div>${meta?`<div class="note o3">${meta}</div>`:''}<div class="oa"><a class="s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=${gmTM()}">Chỉ đường</a><a class="s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${ll}">Bản đồ</a></div></td></tr>`}).join('')||'<tr><td class="note">Chưa có dữ liệu. Hãy import file Visit Audit.</td></tr>'}
+const _ro=renderOut;renderOut=function(){_ro();if(window.renderRt)window.renderRt()};window.renderOut=renderOut;window.OM={matrix:mxH,reset:()=>{DB=[];PG=0;IMP=null;paintImp();renderOut()},db:()=>DB,K,mkX,dl,norm,dayHas,DAYS,wk,weekOk,isoWeek,curPar,weekRange,weekIdx};
 /* ---- V3: ma trận Type/Ranking, Report, gửi Google Sheet ---- */
 function mxH(S){const R=['A','B','C','D'],cn=(t,x)=>S.filter(o=>(!t||o.type===t)&&(!x||o.rank===x)).length;
  return '<table class="tbl mx"><thead><tr><th>Type / Ranking</th>'+R.map(x=>'<th>'+x+'</th>').join('')+'<th>Tổng</th></tr></thead><tbody>'+['Coverage','Potential'].map(t=>{const r=R.map(x=>cn(t,x));return `<tr><td><b>${t}</b></td>${r.map(n=>`<td>${n}</td>`).join('')}<td><b>${r.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join('')+`<tr class="mtot"><td>Tổng</td>${R.map(x=>`<td>${cn(null,x)}</td>`).join('')}<td>${S.length}</td></tr></tbody></table>`}
@@ -1668,18 +1677,18 @@ async function loadImp(f,sh){try{toast('Đang đọc file…',1500);const x=!/\.
 $('#oFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadImp(f)});
 $('#oImp').addEventListener('change',e=>{if(e.target.id==='oSheet'){loadImp(IMP.file,e.target.value);return}const f=e.target.dataset.m;if(f){IMP.map[f]=+e.target.value;paintImp()}});
 $('#oImp').addEventListener('click',e=>{const id=e.target.id;if(id==='oNo'){IMP=null;paintImp()}if(id==='oGo')applyImp();if(id==='oErr')dl(mkX([...['Dòng'],...FL.slice(0,2),...FL.slice(2),'Lỗi'].filter((x,i,a)=>a.indexOf(x)===i),IMP.res.bad.map(x=>['Dòng '+x.n,...FK.map(f=>x.o[f]==null?'':x.o[f]),x.e.join('; ')])),'Outlet_Import_Errors_'+todayISO()+'.xlsx')});
-['#oQ','#oT','#oR','#oO','#oS','#oRt','#oD'].forEach(i=>$(i).addEventListener('input',()=>{PG=0;renderOut()}));
+['#oQ','#oT','#oR','#oO','#oS','#oRt','#oD','#oW'].forEach(i=>$(i).addEventListener('input',()=>{PG=0;renderOut()}));
 $('#oPrev').onclick=()=>{PG--;renderOut()};$('#oNext').onclick=()=>{PG++;renderOut()};
 $('#oTpl').onclick=()=>dl(mkX(FL,[]),'OUTLET_MASTER_TEMPLATE.xlsx');
-$('#oExp').onclick=()=>{const V=view();if(!V.length){toast('Không có dữ liệu để xuất.',2500);return}dl(mkX(FL,V.map(o=>FK.map(f=>o[f]==null?'':o[f]))),'Outlet_Master_'+todayISO()+'.xlsx')};
+$('#oExp').onclick=()=>{const V=view();if(!V.length){toast('Không có dữ liệu để xuất.',2500);return}dl(mkX(FL,V.map(o=>FK.map(f=>f==='week'?wk(o):o[f]==null?'':o[f]))),'Outlet_Master_'+todayISO()+'.xlsx')};
 $('#oBak').onclick=()=>{if(!DB.length){toast('Chưa có dữ liệu để backup.',2500);return}dl(new Blob([JSON.stringify({app:'field-visit',v:1,outlets:DB})],{type:'application/json'}),'Outlet_Master_Backup_'+todayISO()+'.json')};
 $('#oRes').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.outlets)||j.outlets.some(o=>!o.code||!/^(Coverage|Potential)$/.test(o.type)||!/^[ABCD]$/.test(o.rank)))throw new Error('File backup không hợp lệ');if(!confirm(`Restore ${j.outlets.length} outlet? Toàn bộ Visit Audit hiện tại sẽ bị thay thế.`))return;const bak=DB;DB=j.outlets;if(!save()){DB=bak;return}PG=0;renderOut();toast('Đã restore.')}catch(err){toast('Lỗi restore: '+err.message,4500)}});
 $('#oBody').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=b.dataset.k,o=DB.find(x=>K(x.code)===k);if(!o)return;
  if(b.dataset.a==='d'){if(confirm(`Xóa outlet ${o.code} – ${o.name}?`)){const bak=DB;DB=DB.filter(x=>x!==o);if(!save())DB=bak;renderOut()}return}
- ED=k;$('#eCode').textContent=o.code;FK.slice(1).forEach(f=>$('#e_'+f).value=o[f]==null?'':o[f]);$('#oEd').hidden=false});
+ ED=k;$('#eCode').textContent=o.code;FK.slice(1).forEach(f=>$('#e_'+f).value=f==='week'?wk(o):o[f]==null?'':o[f]);$('#oEd').hidden=false});
 $('#eNo').onclick=()=>{$('#oEd').hidden=true};
 $('#eOk').onclick=()=>{const o=DB.find(x=>K(x.code)===ED);if(!o)return;const v={};FK.slice(1).forEach(f=>v[f]=$('#e_'+f).value.trim());const lo=num(v.lon),la=num(v.lat),miss=['name','addr','otype'].filter(f=>!v[f]);
- if(miss.length){toast('Thiếu: '+miss.map(lb).join(', '),3500);return}const dy=parseDay(v.day);if(dy===null){toast('Thứ viếng thăm không hợp lệ.',3500);return}v.day=dy;if(lo==null||la==null||Math.abs(lo)>180||Math.abs(la)>90){toast('Tọa độ không hợp lệ.',3500);return}
+ if(miss.length){toast('Thiếu: '+miss.map(lb).join(', '),3500);return}const dy=parseDay(v.day);if(dy===null){toast('Thứ viếng thăm không hợp lệ.',3500);return}v.day=dy;v.week=parseWeek(v.week)||'Mọi tuần';if(lo==null||la==null||Math.abs(lo)>180||Math.abs(la)>90){toast('Tọa độ không hợp lệ.',3500);return}
  if(v.type!==o.type&&!confirm(`Đổi Type của ${o.code} từ ${o.type} sang ${v.type}?`))return;
  const old={...o};Object.assign(o,v,{lon:lo,lat:la,upd:Date.now()});if(v.rank!==old.rank)o.rankSrc='Manual';
  if(!save()){Object.assign(o,old);return}$('#oEd').hidden=true;renderOut();toast('Đã lưu outlet.')};
@@ -1697,9 +1706,12 @@ let MAP=null,LYR=null,MK=[],DAY='',SEQ=0;const CACHE=new Map();
 #mList .tbl td,#mList .tbl th{vertical-align:middle}.mt b{font-size:1.02rem;color:var(--accd)}.mtot td{font-weight:700;background:var(--soft)}`;document.head.appendChild(st)}
 const need=()=>new Promise((ok,no)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';j.onload=ok;j.onerror=()=>no(new Error('Không tải được bản đồ. Kiểm tra Internet.'));document.head.appendChild(j)});
 const fT=s=>{const m=Math.max(1,Math.round(s/60));return m>=60?Math.floor(m/60)+' giờ '+String(m%60).padStart(2,'0'):m+' phút'},fD=d=>(d/1000).toFixed(1).replace('.',',')+' km';
-const flt=()=>{const s=$('#mS').value,t=$('#mT').value;return OM.db().filter(o=>(!s||o.scode+'|'+o.sname===s)&&(!t||o.type===t))};
+const flt=()=>{const s=$('#mS').value,t=$('#mT').value,w=$('#mW').value;return OM.db().filter(o=>(!s||o.scode+'|'+o.sname===s)&&(!t||o.type===t)&&OM.weekOk(o,w))};
+/* Bộ chọn tuần: mặc định là tuần hiện tại; outlet "Mọi tuần" luôn hiện, "Tuần lẻ"/"Tuần chẵn" chỉ hiện đúng tuần */
+function weekOpts(){const d=new Date(),d2=new Date(d.getTime()+7*864e5),c=OM.curPar(d),nx=OM.curPar(d2);$('#mW').innerHTML=`<option value="">Tuần: Tất cả (không lọc chẵn/lẻ)</option><option value="${c}">${c} – tuần này (${OM.weekRange(d)})</option><option value="${nx}">${nx} – tuần sau (${OM.weekRange(d2)})</option>`;$('#mW').value=c}
+weekOpts();
 function stat(){const A=flt(),S=DAY?A.filter(o=>OM.dayHas(o.day,DAY)):A,T=S.length,cv=S.filter(o=>o.type==='Coverage').length,pt=S.filter(o=>o.type==='Potential').length,p=n=>T?(n/T*100).toFixed(1)+'%':'–',rk=x=>S.filter(o=>o.rank===x).length,k=(b,l,w)=>`<div class="kpi${w?' kw':''}"><b>${b}</b><span>${l}</span></div>`,sl=$('#mS'),sn=sl&&sl.value?sl.options[sl.selectedIndex].text:'Tất cả Sales';
- $('#mScope').textContent=OM.db().length?'Thống kê theo bộ lọc hiện tại: '+(DAY||'Tất cả các thứ')+' · '+sn+($('#mT').value?' · '+$('#mT').value:'')+'.':'Chưa có dữ liệu. Hãy import file điểm bán ở mục Import Outlet phía trên.';
+ $('#mScope').textContent=OM.db().length?'Thống kê theo bộ lọc hiện tại: '+(DAY||'Tất cả các thứ')+' · '+($('#mW').value?$('#mW').value+' (gồm điểm Mọi tuần)':'Tất cả các tuần')+' · '+sn+($('#mT').value?' · '+$('#mT').value:'')+'.':'Chưa có dữ liệu. Hãy import file điểm bán ở mục Import Outlet phía trên.';
  $('#mX').innerHTML=T?OM.matrix(S):'';
  {const RC={A:'#1d7a4a',B:'#2c7fb8',C:'#9a6a00',D:'#c43d2f'},q=x=>T?(x/T*100).toFixed(1)+'%':'0%',R={A:rk('A'),B:rk('B'),C:rk('C'),D:rk('D')};$('#mK').className='hero';$('#mK').innerHTML=`<div class="hk main"><span>Tổng điểm bán</span><b>${T}</b><div class="pb"><i style="width:${T?cv/T*100:0}%"></i></div><small>Coverage ${cv} (${q(cv)}) · Potential ${pt} (${q(pt)})</small></div><div class="hk vis"><b>${R.A+R.B}</b><span>Outlet nhóm A + B (${q(R.A+R.B)})</span><div class="dbar" style="margin:10px 0 2px">${['A','B','C','D'].filter(x=>R[x]>0).map(x=>`<i style="flex:${R[x]};background:${RC[x]}"></i>`).join('')}</div><div class="chips">${['A','B','C','D'].map(x=>`<div><b style="color:${RC[x]}">${R[x]}</b><span>Rank ${x}<br>${q(R[x])}</span></div>`).join('')}</div></div>`}}
 function chips(){stat();const A=flt();$('#mChips').innerHTML=OM.DAYS.filter(d=>d!=='Chủ Nhật').map(d=>`<button type="button" class="chip ${d===DAY?'on':''}" data-d="${d}" title="${d}">${({"Thứ Hai":"T2","Thứ Ba":"T3","Thứ Tư":"T4","Thứ Năm":"T5","Thứ Sáu":"T6","Thứ Bảy":"T7"})[d]||d}<i>${A.filter(o=>OM.dayHas(o.day,d)).length}</i></button>`).join('')}
@@ -1783,7 +1795,7 @@ async function draw(){const my=++SEQ;chips();const box=$('#mapBox'),P=DAY?flt().
  else L.polyline(pts,{color:'#0e9bbd',weight:5,opacity:.85,dashArray:'8 8'}).addTo(LYR);
  pins();MAP._z();paint(P,Array.isArray(legs)?LG:legs)}
 window.FVM={map:()=>MAP,mk:()=>MK,cur:()=>CUR,repaint:()=>{if(CUR&&CUR.P)paint(CUR.P,CUR.legs)}};$('#mChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;DAY=b.dataset.d;draw()});
-['#mS','#mT'].forEach(i=>$(i).addEventListener('input',draw));
+['#mS','#mT','#mW'].forEach(i=>$(i).addEventListener('input',draw));
 const pinIc=(o,i,P)=>{const k=aK(o),d=!!DN[k],nd=P.filter(x=>DN[aK(x)]).length;let r=0;if(!d)for(let j=0;j<i;j++)if(!DN[aK(P[j])])r++;const nx=!d&&i===nxI(P),T=d?1:r<3?2:r<8?1:0,s=[26,34,48][T],no=d?dNo(k):(T===2?String(nd+r+1):'');return{sg:no+'|'+nx+'|'+T,ic:L.divIcon({className:'',html:`<div class="pin ${d?'dn':o.type==='Coverage'?'c':'p'} ${nx?'nx':''} ${T===2?'big':T===0?'sm':''}"><span>${no}</span></div>`,iconSize:[s,s],iconAnchor:[s/2,Math.round(s*1.2)]})}};
 function toTop(i){const tr=document.querySelector('#mList tr[data-i="'+i+'"]');if(!tr)return;const tb=tr.parentNode;tb.insertBefore(tr,tb.firstChild);document.querySelectorAll('#mList .rc.cur').forEach(x=>x.classList.remove('cur'));const c=tr.querySelector('.rc');if(c){c.classList.add('cur');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
 function setFirst(code){if(!DAY)return;const F=LS.get('fv_first_pt',{})||{};F[DAY]=code;LS.set('fv_first_pt',F);CACHE.clear();if(MAP)MAP.closePopup();toast('Đã chọn điểm đầu tiên cho '+DAY+'.',2000);draw()}
@@ -1850,7 +1862,7 @@ let DPV=null;async function dpPrev(lat,lon){if(!isFinite(lat)||!isFinite(lon))re
     if(lv&&Date.now()-lv.t<120000)return fill({coords:{latitude:lv.lat,longitude:lv.lon,accuracy:lv.acc}},', vị trí gần nhất trong 2 phút');    fail(e2)},{enableHighAccuracy:false,timeout:20000,maximumAge:300000})},
    {enableHighAccuracy:true,timeout:12000,maximumAge:0})};
  f()})();
-window.resetRt=function(){Object.keys(ACT).forEach(k=>delete ACT[k]);CACHE.clear();DAY='';$('#mS').value='';$('#mT').value='';SEQ++;fill();draw()};
+window.resetRt=function(){Object.keys(ACT).forEach(k=>delete ACT[k]);CACHE.clear();DAY='';$('#mS').value='';$('#mT').value='';weekOpts();SEQ++;fill();draw()};
 window.renderRt=function(){fill();if(DAY&&MAP)draw();else chips()};
 fill();chips();
 })();
