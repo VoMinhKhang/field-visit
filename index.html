@@ -1432,7 +1432,7 @@ addEventListener('online',()=>{if(localStorage.getItem('fv_audit_dirty'))auditKi
 
 /* ================= V3 – PHASE 1: OUTLET MASTER ================= */
 (function(){
-const KEY='fv_outlet_master',FL=['Outlet Code','Outlet Name','Ranking','Type','Address','Outlet Type','Longitude','Latitude','Sales Code','Sales Name','Route','Visit Day','Tuần đi'],FK=['code','name','rank','type','addr','otype','lon','lat','scode','sname','route','day','week'],REQ=['code','name','rank','type','addr','otype','lon','lat'];
+const KEY='fv_outlet_master',FL=['Outlet Code','Outlet Name','Ranking','Type','Address','Outlet Type','Longitude','Latitude','Sales Code','Sales Name','Route','Visit Day','Visit Week'],FK=['code','name','rank','type','addr','otype','lon','lat','scode','sname','route','day','week'],REQ=['code','name','rank','type','addr','otype','lon','lat'];
 const AL={code:['outletcode','makh','madiemban','outletid','customercode','ma'],name:['outletname','tenkh','tendiemban','tenoutlet','customername'],rank:['ranking','rank','xephang','hang'],type:['type','phanloai','coveragepotential'],addr:['address','diachi'],otype:['outlettype','loaihinh','loaihinhdiemban'],lon:['longitude','long','lng','lon','kinhdo'],lat:['latitude','lat','vido'],scode:['salescode','manv','manhanvien'],sname:['salesname','tennv','tennhanvien'],route:['route','tuyen','matuyen','tentuyen'],day:['visitday','thuviengtham','ngayviengtham','lichviengtham','thuvieng'],week:['tuandi','tuanviengtham','tuanvieng','week','weekparity','visitweek','tuanchanle','chanle']};
 const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
 const K=c=>String(c).trim().toUpperCase(),lb=f=>FL[FK.indexOf(f)],num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
@@ -1469,7 +1469,7 @@ function check(){const ex=new Set(DB.map(o=>K(o.code))),seen=new Map(),ok=[],bad
   if(!o.rank)e.push('Thiếu Ranking');else if(!/^[ABCD]$/.test(o.rank))e.push('Ranking không hợp lệ: '+o.rank);
   const t=norm(o.type);if(!t)e.push('Thiếu Type');else if(t==='coverage')o.type='Coverage';else if(t==='potential')o.type='Potential';else e.push('Type không hợp lệ: '+o.type);
   {const dy=parseDay(o.day);if(dy===null)e.push('Thứ viếng thăm không hợp lệ: '+o.day);else o.day=dy}
-  {const wv=parseWeek(o.week);if(wv===null)e.push('Tuần đi không hợp lệ: '+o.week+' (dùng Mọi tuần / Tuần lẻ / Tuần chẵn)');else o.week=wv}
+  {const wv=parseWeek(o.week);if(wv===null)e.push('Visit Week không hợp lệ: '+o.week+' (dùng Mọi tuần / Tuần lẻ / Tuần chẵn)');else o.week=wv}
   const lo=num(g('lon')),la=num(g('lat'));if(g('lon')==='')e.push('Thiếu Longitude');else if(lo==null)e.push('Longitude không phải số');if(g('lat')==='')e.push('Thiếu Latitude');else if(la==null)e.push('Latitude không phải số');
   if(lo!=null&&la!=null){if(la>=102&&la<=110&&lo>=8&&lo<=24)e.push('Có thể bị đảo Longitude/Latitude');else if(Math.abs(lo)>180||Math.abs(la)>90)e.push('Tọa độ ngoài phạm vi hợp lệ');else if(lo<102||lo>110||la<8||la>24)w.push('Ngoài phạm vi Việt Nam');o.lon=lo;o.lat=la}
   if(o.code){const k=K(o.code);if(seen.has(k))e.push('Trùng Outlet Code trong file (dòng '+seen.get(k)+')');else seen.set(k,i+2)}
