@@ -818,7 +818,7 @@ input,select,textarea,#dpName,#dpLL,#oQ,#mQ{font-size:16px!important;max-width:1
 <script>
 window.addEventListener('unhandledrejection',e=>{e.preventDefault()});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbxvjMt6Snv2MkWIxRIHTeszuJdA_XWnvDlxeIGk-obFsg3xGSUNb8NUO8Mm5CvH-4A_/exec';
+const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbzM-DDbDpWTGNGS4KD4gxmcoCe6XZMS3WxsiNgfjM86DVAapAiHEiR2EAaxYgaBlH9qHA/exec';
 const CFG=Object.assign({endpoint:DEFAULT_ENDPOINT,token:'',loaiHinh:[],gps:true},window.APP_CONFIG||{});
 CFG.endpoint=DEFAULT_ENDPOINT;
 const pad=n=>String(n).padStart(2,'0'),nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())},todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -873,6 +873,9 @@ const AP=(()=>{const KEEP=14*864e5;
  const put=async(data,old)=>{const id=nid();await run('readwrite',s=>s.put({id,t:Date.now(),old:old?1:0,data}));return id};
  const get=async v=>{if(!v)return '';if(!isRef(v))return v;const r=await run('readonly',s=>s.get(v));return r?r.data:''};
  const del=v=>isRef(v)?run('readwrite',s=>s.delete(v)).catch(()=>{}):Promise.resolve();
+ /* V7: xóa / chụp đè ảnh đã chụp quá 10 giây → giữ lại (r.del) để gửi lên Drive; dưới 10 giây → xóa hẳn */
+ const HOLD=10000,trash=async(v,info)=>{if(!v)return false;const at=Date.now();try{if(!isRef(v))v=await put(v,1);let kept=false;await run('readwrite',s=>{const q=s.get(v);q.onsuccess=()=>{const r=q.result;if(!r)return;if(r.old||at-r.t>HOLD){r.del=Object.assign({at},info);s.put(r);kept=true}else s.delete(v)}});return kept}catch(e){console.warn('trash',e);return false}};
+ const trashed=async()=>((await run('readonly',s=>s.getAll()))||[]).filter(r=>r.del);
  const clear=()=>run('readwrite',s=>s.clear()).catch(()=>{});
  const isSent=(v,s)=>!!v&&(v===s||(!isRef(v)&&s===v.length));
  /* chuyển ảnh cũ từ localStorage sang; chỉ thay bằng mã khi ảnh đã ghi xong */
@@ -881,8 +884,8 @@ const AP=(()=>{const KEEP=14*864e5;
   await clean().catch(()=>{})};
  /* dọn: ảnh đã gửi quá 14 ngày (vẫn giữ mã → điểm vẫn hoàn thành) và ảnh không còn điểm nào dùng */
  const clean=async()=>{const P=LS.get('fv_route_pics',{}),S=LS.get('fv_route_pics_sent',{}),U={};Object.keys(P).forEach(k=>[1,2].forEach(i=>{const v=(P[k]||{})[i];if(isRef(v))U[v]=S[k+'|'+i]===v?2:1}));const now=Date.now();
-  await run('readwrite',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;const r=c.value,a=now-r.t;if((!U[r.id]&&a>864e5)||(U[r.id]===2&&!r.old&&a>KEEP))c.delete();c.continue()}})};
- return{put,get,del,clear,isSent,migrate,clean,ready:Promise.resolve()}})();
+  await run('readwrite',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;const r=c.value,a=now-r.t;if(r.del){c.continue();return}if((!U[r.id]&&a>864e5)||(U[r.id]===2&&!r.old&&a>KEEP))c.delete();c.continue()}})};
+ return{put,get,del,trash,trashed,clear,isSent,migrate,clean,ready:Promise.resolve()}})();
 /* ---------- Tab ---------- */
 function show(v){$$('.v').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('#bar').style.display=v==='new'?'flex':'none';$('#prog').style.display=v==='new'?'flex':'none';if(v==='hist')renderHist().catch(()=>{});if(v==='rec')renderRecap().catch(()=>{});if(v==='out'&&window.renderOut)renderOut();if(v==='rpt'&&window.renderReport)renderReport();if(v==='set')loadSettings();window.scrollTo(0,0)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
@@ -1690,6 +1693,17 @@ async function uploadReport(silent){const auto=silent===true;if(UPREP||!DB.lengt
  catch(e){if(!auto)toast('Chưa lưu được báo cáo lên Drive. Kiểm tra mạng.',4000);return false}
  finally{clearTimeout(to);UPREP=false}}
 window.uploadReport=uploadReport;
+/* V7: gửi ảnh đã xóa lên Drive. Phải hỏi phiên bản trước: Apps Script < v27 sẽ hiểu nhầm thành 1 lượt Visit */
+let TRB=false,TRV=0,TRC=0;
+async function pushTrash(){if(TRB||!authTok()||!navigator.onLine)return;TRB=true;let more=false;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),120000);
+ try{const me=authId(),all=(await AP.trashed()).filter(r=>r.del.emp===me);if(!all.length)return;
+  if(TRV<27){if(Date.now()-TRC<600000)return;const u=endpoint(),p=await(await fetch(u+(u.includes('?')?'&':'?')+'ping=1',{signal:ac.signal})).json();TRV=+((/-v(\d+)/.exec(p&&p.version||'')||[])[1]||0);TRC=Date.now();if(TRV<27)return}
+  const L=all.slice(0,8),items=L.map(r=>{const[day,...c]=r.del.k.split('|');return{id:r.id,day,code:c.join('|'),name:r.del.name||'',n:r.del.n,reason:r.del.reason,takenAt:r.old?'':new Date(r.t).toISOString(),deletedAt:new Date(r.del.at).toISOString(),b64:String(r.data).split(',')[1]||''}});
+  const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'deleted_pics',token:authTok(),items}),redirect:'follow',signal:ac.signal}),j=await r.json();
+  if(j&&j.ok&&Array.isArray(j.saved)){for(const id of j.saved)await AP.del(id);more=j.saved.length>0&&all.length>L.length}}
+ catch(e){console.warn('pushTrash',e)}finally{clearTimeout(to);TRB=false;if(more)setTimeout(pushTrash,500)}}
+window.pushTrash=pushTrash;window.trashKick=()=>{clearTimeout(window.trashKick.t);window.trashKick.t=setTimeout(pushTrash,8000)};
+addEventListener('online',window.trashKick);setInterval(()=>{if(!document.hidden)pushTrash()},300000);window.trashKick();
 window.renderReport=renderReport;window.loadAud=()=>{const e=$('#sAud');if(e)e.value=(SET.endpoint||DEFAULT_ENDPOINT)||''};
 $('#mPush').onclick=pushAudit;$('#rptPush').onclick=pushAudit;$('#rptExp').onclick=rptExport;
 if($('#sAudSave'))$('#sAudSave').onclick=()=>{const u=$('#sAud').value.trim(),r=$('#sAudRes');if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){r.textContent='Địa chỉ chưa đúng. Cần có dạng https://script.google.com/macros/s/…/exec';return}u?LS.set('fv_audit_url',u):LS.del('fv_audit_url');r.textContent=u?'Đã lưu địa chỉ.':'Đã xóa địa chỉ.';toast(u?'Đã lưu địa chỉ Google Sheet.':'Đã xóa địa chỉ Google Sheet.')};
@@ -1775,6 +1789,7 @@ function baseInit(){const E='https://server.arcgisonline.com/ArcGIS/rest/service
  let n='Esri đường phố';try{n=localStorage.getItem('gpsmap_base')||n}catch(e){}set(B[n]?n:'Esri đường phố')}
 let CUR={P:[],legs:null};const ACT=LS.get('fv_actual_travel',{}),RKA=LS.get('fv_rank_actual',{}),PHA=LS.get('fv_route_pics',{}),mmss=s=>{s=Math.round(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},aK=o=>DAY+'|'+o.code,fM=m=>m>=60?Math.floor(m/60)+' giờ '+String(Math.round(m%60)).padStart(2,'0'):Math.round(m)+' phút';
 AP.ready=AP.migrate(PHA);
+const dropPic=(v,k,n,reason)=>{if(!v)return;const o=findOutlet(k.split('|').slice(1).join('|'))||{};AP.trash(v,{k,n:+n,reason,name:o.name||'',emp:authId()}).then(x=>{if(x){toast('Ảnh cũ đã chụp quá 10 giây nên được lưu lại trên Drive để đối chiếu.',4000);window.trashKick&&window.trashKick()}})};
 let DN={},NOTE=LS.get('fv_route_note',{});const calcDN=()=>{const R=LS.get('fv_rank_actual',{}),A=LS.get('fv_actual_travel',{}),Ph=LS.get('fv_route_pics',{}),O=LS.get('fv_done_order',{});let ch=0;DN={};new Set([...Object.keys(R),...Object.keys(A),...Object.keys(Ph),...Object.keys(O)]).forEach(k=>{const ok=!!(R[k]&&A[k]!=null&&A[k]!==''&&(Ph[k]||{})[1]&&(LS.get('fv_done_confirm',{})||{})[k]);if(ok){if(!O[k]){O[k]=Date.now()+Math.random();ch=1}DN[k]=O[k]}else if(O[k]){delete O[k];ch=1}});if(ch)LS.set('fv_done_order',O)};calcDN();
 const dNo=k=>{const P=(typeof CUR!=='undefined'&&CUR.P)||[],v=P.map(aK).filter(x=>DN[x]).sort((a,b)=>DN[a]-DN[b]);const i=v.indexOf(k);return i<0?'':i+1};
 /* v3 20261213: không xin quyền vị trí lúc tải trang (iOS dễ bị chặn vĩnh viễn nếu người dùng bấm "Không cho phép" ở popup tự bật); chỉ lấy khi quyền đã được cấp sẵn */
@@ -1854,12 +1869,12 @@ const shr=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image()
 $('#mList').addEventListener('click',e=>{const b=e.target.closest('.rtb,.rrs,.rpx');if(!b)return;e.stopPropagation();const k=b.dataset.k;
  if(b.classList.contains('rtb')){if(RT&&RT.k===k)return rtStop();if(RT)rtStop();RT={k,t:Date.now(),b:Math.round((ACT[k]||0)*60)};LS.set('fv_rt_timer',RT);rtPaint();try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}}
  else if(b.classList.contains('rrs')){delete ACT[k];LS.set('fv_actual_travel',ACT);b.closest('.rtm').querySelector('.rmm').value='';recalc()}
- else{const p=PHA[k]||{};AP.del(p[b.dataset.n]);delete p[b.dataset.n];PHA[k]=p;LS.set('fv_route_pics',PHA);paint(CUR.P,CUR.legs);rtPaint()}},true);
+ else{const p=PHA[k]||{};dropPic(p[b.dataset.n],k,b.dataset.n,'Xóa');delete p[b.dataset.n];PHA[k]=p;LS.set('fv_route_pics',PHA);paint(CUR.P,CUR.legs);rtPaint()}},true);
 $('#mList').addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('rnt')){if(t.value.trim())NOTE[t.dataset.k]=t.value;else delete NOTE[t.dataset.k];LS.set('fv_route_note',NOTE)}});
 $('#mList').addEventListener('change',async e=>{const t=e.target;
  if(t.classList.contains('rrk')){setTimeout(rkLive,0);setTimeout(autoDone,30);if(t.value)RKA[t.dataset.k]=t.value;else delete RKA[t.dataset.k];LS.set('fv_rank_actual',RKA);return}
  if(t.classList.contains('rmm')){const v=t.value.trim();if(!v){delete ACT[t.dataset.k]}else{const m=/^(\d+):(\d{1,2})$/.exec(v),s=m?+m[1]*60+ +m[2]:+v*60;if(!isNaN(s)){ACT[t.dataset.k]=s/60;t.value=mmss(s)}}LS.set('fv_actual_travel',ACT);{const k=t.dataset.k,v=ACT[k],TA=LS.get('fv_travel_at',{});if(v!=null&&!TA[k]){TA[k]={s:Date.now()-v*60000,e:Date.now(),m:1};LS.set('fv_travel_at',TA)}}recalc();return}
- if(t.type==='file'&&t.files[0]){try{toast('Đang xử lý ảnh…',1500);const k=t.dataset.k,n=t.dataset.n,u=await shr(t.files[0]);let v=u;try{v=await AP.put(u)}catch(x){console.warn(x)}const p=PHA[k]||{},o=p[n];p[n]=v;PHA[k]=p;if(LS.set('fv_route_pics',PHA))AP.del(o);else{if(o)p[n]=o;else delete p[n];AP.del(v);toast('CHƯA LƯU được ảnh: vùng lưu của trình duyệt đã đầy (không phải bộ nhớ máy). Hãy gửi Visit Audit, tải lại trang rồi chụp lại.',6000)}paint(CUR.P,CUR.legs);rtPaint()}catch(x){toast('Lỗi ảnh: '+x.message,3000)}}});
+ if(t.type==='file'&&t.files[0]){try{toast('Đang xử lý ảnh…',1500);const k=t.dataset.k,n=t.dataset.n,u=await shr(t.files[0]);let v=u;try{v=await AP.put(u)}catch(x){console.warn(x)}const p=PHA[k]||{},o=p[n];p[n]=v;PHA[k]=p;if(LS.set('fv_route_pics',PHA))dropPic(o,k,n,'Chụp đè');else{if(o)p[n]=o;else delete p[n];AP.del(v);toast('CHƯA LƯU được ảnh: vùng lưu của trình duyệt đã đầy (không phải bộ nhớ máy). Hãy gửi Visit Audit, tải lại trang rồi chụp lại.',6000)}paint(CUR.P,CUR.legs);rtPaint()}catch(x){toast('Lỗi ảnh: '+x.message,3000)}}});
 
 let DPV=null;async function dpPrev(lat,lon){if(!isFinite(lat)||!isFinite(lon))return;const box=$('#mapBox');if(!box)return;box.style.display='block';try{await need()}catch(e){toast(e.message,3000);return}if(!MAP){MAP=L.map('mapBox',{zoomControl:false,preferCanvas:true});L.control.zoom({position:'bottomright'}).addTo(MAP);baseInit();LYR=L.layerGroup().addTo(MAP);const z=()=>box.classList.toggle('lg-off',MAP.getZoom()<13);MAP.on('zoomend',z);MAP._z=z}MAP.invalidateSize();if(DPV){MAP.removeLayer(DPV);DPV=null}const nm=($('#dpName')&&$('#dpName').value.trim())||'Kho / NPP';DPV=L.marker([lat,lon],{zIndexOffset:3000,icon:L.divIcon({className:'',html:'<div class="dep">🏭</div>',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(MAP).bindPopup('<b>'+esc(nm)+'</b><br>'+(+lat).toFixed(6)+', '+(+lon).toFixed(6)+'<br><i>Vị trí vừa lấy – bấm Lưu để áp dụng</i>').openPopup();MAP.setView([lat,lon],16);try{box.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
 (function(){const f=()=>{const d=DEP();$('#dpName').value=d?d.name||'':'';$('#dpLL').value=d?d.lat+', '+d.lon:'';$('#dpNote').textContent=d?'Đã đặt: chặng đầu tiên tính từ '+(d.name||'Kho / NPP')+'.':'Chưa đặt. Chặng đầu tiên sẽ không có thời gian di chuyển.'};
