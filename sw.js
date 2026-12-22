@@ -1,5 +1,5 @@
 /* Service worker: chạy được khi mất mạng. Tăng số VERSION khi cập nhật app để máy nhân viên tải bản mới. */
-const VERSION = 'fv-v9';
+const VERSION = 'fv-v10';
 /* Icon có thể nằm trong thư mục icons/ (bản zip) hoặc ngay cạnh index.html (thư mục 03_FIELD): khai báo cả hai. */
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
